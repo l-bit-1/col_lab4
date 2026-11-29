@@ -1,11 +1,43 @@
-<% content_for :title, "New classlist" %>
+<% content_for :title, "Update classlist" %>
 
-<h1>New classlist</h1>
+<div class="page-header glass rounded-4 p-4 mb-4">
+  <h1 class="h3 fw-bold mb-0">Update classlist</h1>
+  <p class="text-body-secondary mb-0">Add a student to an existing section.</p>
+</div>
 
-<%= render "form", classlist: @classlist %>
+<div class="card form-panel mb-4">
+  <div class="card-body p-4">
+    <%= form_with model: @classlist, url: classlists_path do |form| %>
+      <% if @classlist.errors.any? %>
+        <div class="alert alert-danger">
+          <ul class="mb-0">
+            <% @classlist.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
 
-<br>
+      <div class="mb-3">
+        <%= form.label :section_id, "Section", class: "form-label fw-semibold" %>
+        <%= form.collection_select :section_id,
+              Section.includes(:subject).order(:name), :id, :display_name,
+              { prompt: "Select a section" },
+              { class: "form-select", required: true } %>
+      </div>
 
-<div>
-  <%= link_to "Back to classlists", classlists_path %>
+      <div class="mb-4">
+        <%= form.label :student_id, "Student", class: "form-label fw-semibold" %>
+        <%= form.collection_select :student_id,
+              Student.order(:name), :id, :name,
+              { prompt: "Select a student" },
+              { class: "form-select", required: true } %>
+      </div>
+
+      <div class="d-flex gap-2">
+        <%= form.submit "Enroll student", class: "btn btn-primary" %>
+        <%= link_to "Cancel", classlists_path, class: "btn btn-outline-secondary" %>
+      </div>
+    <% end %>
+  </div>
 </div>
