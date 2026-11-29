@@ -1,7 +1,9 @@
 class User < ApplicationRecord
   has_secure_password
 
-  enum :role, { staff: "staff", admin: "admin" }
+  has_one :student, dependent: :nullify
+
+  enum :role, { staff: "staff", admin: "admin", student: "student" }
 
   normalizes :email, with: ->(email) { email.strip.downcase }
 
