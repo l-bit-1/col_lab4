@@ -7,7 +7,12 @@ class ClasslistsController < ApplicationController
 
   # GET /classlists or /classlists.json
   def index
-    @classlists = Classlist.joins(:section).order("sections.name")
+    @classlists =
+      if current_user.student?
+        current_user.student ? current_user.student.classlists.joins(:section).order("sections.name") : Classlist.none
+      else
+        Classlist.joins(:section).order("sections.name")
+      end
   end
 
   # GET /classlists/1 or /classlists/1.json
@@ -74,10 +79,16 @@ class ClasslistsController < ApplicationController
   private
 
   def set_classlist
-    @classlist = Classlist.find(params.expect(:id))
+    if current_user.student?
+      @classlist = current_user.student&.classlists&.find_by(id: params[:id])
+      raise ActiveRecord::RecordNotFound unless @classlist
+    else
+      @classlist = Classlist.find(params.expect(:id))
+    end
   end
 
   def classlist_params
     params.expect(classlist: [ :section_id, :student_id ])
   end
 end
+

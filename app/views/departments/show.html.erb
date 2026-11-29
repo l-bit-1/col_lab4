@@ -50,6 +50,7 @@
 </div>
 
 <div class="row g-3 mb-4">
+  <% unless current_user.student? %>
   <%# Teachers %>
   <div class="col-lg-6">
     <div class="card h-100">
@@ -75,6 +76,8 @@
     </div>
   </div>
 
+  <% end %>
+
   <%# Laboratories %>
   <div class="col-lg-6">
     <div class="card h-100">
@@ -96,7 +99,8 @@
   </div>
 </div>
 
-<%# Students %>
+<% unless current_user.student? %>
+  <%# Students %>
 <div class="card mb-5">
   <div class="card-body">
     <h2 class="h5 mb-3"><i class="bi bi-people text-navy me-2"></i>Students</h2>
@@ -126,3 +130,5 @@
     <% end %>
   </div>
 </div>
+<% end %>
+

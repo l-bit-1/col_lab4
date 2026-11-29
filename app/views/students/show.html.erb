@@ -16,13 +16,56 @@
   <% if admin? %>
     <%= link_to "Edit", edit_student_path(@student), class: "btn btn-secondary" %>
   <% end %>
+  <% unless current_user.student? %>
   <%= link_to "Back to Students", students_path, class: "btn btn-outline-secondary" %>
+<% end %>
   <% if admin? %>
     <%= button_to "Delete", @student, method: :delete, class: "btn btn-danger" %>
   <% end %>
 </div>
 </div>
 
+<% if admin? %>
+  <div class="card mb-4">
+    <div class="card-header">Student Login Account</div>
+    <div class="card-body">
+      <% if @student.user.present? %>
+        <p class="mb-0">
+          Account already linked:
+          <strong><%= @student.user.email %></strong>
+        </p>
+      <% else %>
+        <p class="text-muted">
+          Create a login account for this student.
+        </p>
+
+        <%= form_with scope: :user,
+                      url: create_account_student_path(@student),
+                      method: :post do |form| %>
+          <div class="mb-3">
+            <%= form.label :email, class: "form-label" %>
+            <%= form.email_field :email,
+                                 class: "form-control",
+                                 required: true,
+                                 placeholder: "student@myadnu.local" %>
+          </div>
+
+          <div class="mb-3">
+            <%= form.label :password, class: "form-label" %>
+            <%= form.password_field :password,
+                                    class: "form-control",
+                                    required: true,
+                                    minlength: 6,
+                                    placeholder: "Enter the initial password" %>
+          </div>
+
+          <%= form.submit "Create Student Account",
+                          class: "btn btn-primary" %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+<% end %>
 <div class="row g-3 mb-4">
   <div class="col-md-6">
     <div class="card h-100">
@@ -85,10 +128,12 @@
               <td><%= classlist.section.timeslot %></td>
               <td><%= classlist.section.subject.teacher.name %></td>
               <td><%= classlist.section.subject.number_of_units %></td>
-              <td class="text-end">
-                <%= button_to "Drop", classlist_path(classlist, from_student: @student.id),
-                              method: :delete, class: "btn btn-sm btn-outline-danger" %>
-              </td>
+              <% unless current_user.student? %>
+                <td class="text-end">
+                  <%= button_to "Drop", classlist_path(classlist, from_student: @student.id),
+                                method: :delete, class: "btn btn-sm btn-outline-danger" %>
+                </td>
+              <% end %>
             </tr>
           <% end %>
         </tbody>
@@ -101,6 +146,7 @@
   <% end %>
 </div>
 
+<% unless current_user.student? %>
 <div class="card">
   <div class="card-header">Enroll in a Section</div>
   <div class="card-body">
@@ -131,3 +177,6 @@
     <% end %>
   </div>
 </div>
+
+<% end %>
+

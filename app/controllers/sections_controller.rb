@@ -7,7 +7,12 @@ class SectionsController < ApplicationController
 
   # GET /sections or /sections.json
   def index
-    @sections = Section.all
+    @sections =
+      if current_user.student?
+        current_user.student ? current_user.student.sections.distinct : Section.none
+      else
+        Section.all
+      end
   end
 
   # GET /sections/1 or /sections/1.json
@@ -104,7 +109,12 @@ class SectionsController < ApplicationController
 
   # Load the section for show, edit, update, and destroy.
   def set_section
-    @section = Section.find(params.expect(:id))
+    if current_user.student?
+      @section = current_user.student&.sections&.find_by(id: params[:id])
+      raise ActiveRecord::RecordNotFound unless @section
+    else
+      @section = Section.find(params.expect(:id))
+    end
   end
 
   # Only allow trusted parameters.
@@ -119,3 +129,4 @@ class SectionsController < ApplicationController
     )
   end
 end
+

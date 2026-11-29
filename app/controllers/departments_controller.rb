@@ -7,13 +7,17 @@ class DepartmentsController < ApplicationController
 
   # GET /departments or /departments.json
   def index
-    @departments = Department.all
+    @departments =
+      if current_user.student?
+        current_user.student ? Department.where(id: current_user.student.department_id) : Department.none
+      else
+        Department.all
+      end
   end
 
 # GET /departments/1 or /departments/1.json
 # GET /departments/1 or /departments/1.json
 def show
-  @department = Department.includes(:teachers, :laboratories, :students).find(params[:id])
   add_breadcrumb @department.name, department_path(@department)
 end
 
@@ -67,10 +71,17 @@ end
   private
 
   def set_department
-    @department = Department.find(params.expect(:id))
+    if current_user.student?
+      @department = current_user.student&.department
+      raise ActiveRecord::RecordNotFound unless @department && @department.id.to_s == params[:id].to_s
+    else
+      @department = Department.find(params.expect(:id))
+    end
   end
 
   def department_params
     params.expect(department: [ :name, :location ])
   end
 end
+
+

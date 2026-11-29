@@ -11,13 +11,17 @@ Rails.application.routes.draw do
 
   resources :students do
     collection do
-     get :search
-   end
-  end
+      get :search
+    end
 
+    member do
+      post :create_account
+    end
+  end
   resources :teachers do
   collection do
     get :search
    end
   end
 end
+
