@@ -107,10 +107,21 @@
               </tr>
             <% end %>
           </tbody>
-          <tfoot>
+                    <tfoot>
             <tr class="fw-bold">
               <td>Total</td>
               <td class="text-end"><%= total_units %></td>
               <% if admin? %>
-                <td class="text-end"><%= number_to_currency(@teacher.monthly_salary, unit: "₱") %></td>
-              <% end
+                <td class="text-end">
+                  <%= number_to_currency(@teacher.monthly_salary, unit: "₱") %>
+                </td>
+              <% end %>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    <% else %>
+      <p class="text-body-secondary mb-0">No subjects assigned.</p>
+    <% end %>
+  </div>
+</div>
