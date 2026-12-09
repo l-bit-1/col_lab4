@@ -1,44 +1,39 @@
-
 <% content_for :title, "Laboratories" %>
 
-<h1 class="mb-4">Laboratories</h1>
+<%= render "shared/page_header",
+      title: "Laboratories",
+      subtitle: "Campus computer and engineering labs by department.",
+      new_path: new_laboratory_path,
+      new_label: "New laboratory" %>
 
-<div id="laboratories" class="row g-4">
-  <% @laboratories.each do |laboratory| %>
-    <div class="col-md-4 col-lg-3">
-      <div class="card shadow-sm h-100">
-        <div class="card-body">
-          <%= render laboratory %>
-
-      <div class="d-flex gap-2 mt-3">
-        <%= link_to "Show",
-            laboratory,
-            class: "btn btn-primary btn-sm" %>
-
-        <% if admin? %>
-          <%= link_to "Edit",
-              edit_laboratory_path(laboratory),
-              class: "btn btn-warning btn-sm" %>
-
-          <%= button_to "Delete",
-              laboratory,
-              method: :delete,
-              class: "btn btn-danger btn-sm",
-              data: { turbo_confirm: "Are you sure?" } %>
-        <% end %>
+<% if @laboratories.any? %>
+  <div id="laboratories" class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3 mb-4">
+    <% @laboratories.each do |laboratory| %>
+      <div class="col">
+        <div class="card stat-card h-100 position-relative">
+          <div class="card-body d-flex gap-3">
+            <i class="bi bi-pc-display fs-2 text-navy"></i>
+            <div class="flex-grow-1" style="min-width: 0">
+              <h2 class="h5 mb-1">
+                <%= link_to laboratory.name, laboratory,
+                      class: "stretched-link text-decoration-none text-body" %>
+              </h2>
+              <p class="text-body-secondary mb-2">
+                <i class="bi bi-geo-alt"></i>
+                <%= laboratory.location.presence || "No location set" %>
+              </p>
+              <span class="badge text-bg-light border">
+                <i class="bi bi-building me-1"></i><%= laboratory.department&.name || "No department" %>
+              </span>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
+    <% end %>
   </div>
-</div>
-
-<% end %>
-
-</div>
-
-<% if admin? %>
-  <div class="mt-4">
-    <%= link_to "New Laboratory",
-        new_laboratory_path,
-        class: "btn btn-success" %>
+<% else %>
+  <div class="glass rounded-4 p-5 text-center text-body-secondary">
+    <i class="bi bi-pc-display fs-1 d-block mb-2"></i>
+    No laboratories yet.
   </div>
 <% end %>
