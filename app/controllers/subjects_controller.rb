@@ -147,5 +147,3 @@ class SubjectsController < ApplicationController
     )
   end
 end
-
-

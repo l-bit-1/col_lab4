@@ -1,4 +1,5 @@
 class ClasslistsController < ApplicationController
+  before_action :require_staff_or_admin!, except: %i[index show]
   before_action :set_classlist, only: %i[show edit update destroy]
 
   add_breadcrumb "Home", :root_path
@@ -8,9 +9,9 @@ class ClasslistsController < ApplicationController
   def index
     @classlists =
       if current_user.student?
-        current_user.student ? current_user.student.classlists.joins(:section).order("sections.name") : Classlist.none
+        current_user.student ? current_user.student.classlists.includes(:student, section: :subject).joins(:section).order("sections.name") : Classlist.none
       else
-        Classlist.joins(:section).order("sections.name")
+        Classlist.includes(:student, section: :subject).joins(:section).order("sections.name")
       end
   end
 
@@ -90,4 +91,3 @@ class ClasslistsController < ApplicationController
     params.expect(classlist: [ :section_id, :student_id ])
   end
 end
-

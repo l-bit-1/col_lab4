@@ -1,4 +1,5 @@
 class TeachersController < ApplicationController
+  before_action :require_staff_or_admin!
   before_action :require_admin!, except: %i[index show search]
   before_action :set_teacher, only: %i[show edit update destroy]
 

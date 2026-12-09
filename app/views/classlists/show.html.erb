@@ -1,4 +1,4 @@
-﻿<% content_for :title, "Classlist ##{@classlist.id}" %>
+<% content_for :title, "Classlist ##{@classlist.id}" %>
 <% student = @classlist.student %>
 <% section = @classlist.section %>
 
@@ -19,20 +19,17 @@
     <%= link_to classlists_path, class: "btn btn-outline-secondary" do %>
       <i class="bi bi-arrow-left me-1"></i>Back
     <% end %>
-
-    <% if admin? %>
+    <% unless current_user.student? %>
       <%= link_to edit_classlist_path(@classlist), class: "btn btn-primary" do %>
         <i class="bi bi-pencil-square me-1"></i>Change section
       <% end %>
     <% end %>
-
     <% if admin? && student %>
       <%= link_to edit_student_path(student), class: "btn btn-outline-secondary" do %>
         <i class="bi bi-person-gear me-1"></i>Edit student
       <% end %>
     <% end %>
-
-    <% if admin? %>
+    <% unless current_user.student? %>
       <%= button_to classlist_path(@classlist), method: :delete,
             class: "btn btn-outline-danger",
             form: { data: { turbo_confirm: "Remove #{student&.name} from this section?" } } do %>

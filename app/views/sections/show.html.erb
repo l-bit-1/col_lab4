@@ -1,8 +1,7 @@
-﻿<%= render @section %>
+<%= render @section %>
 
 <% unless current_user.student? %>
   <h3>List of Students:</h3>
-
   <% if @section.classlists.any? %>
     <table class="table">
       <thead>
@@ -10,9 +9,7 @@
           <th class="pe-5">Name</th>
           <th class="pe-5">Program</th>
           <th>Year Level</th>
-          <% if admin? %>
-            <th></th>
-          <% end %>
+          <th></th>
         </tr>
       </thead>
       <tbody>
@@ -21,14 +18,12 @@
             <td class="pe-5"><%= classlist.student.name %></td>
             <td class="pe-5"><%= classlist.student.program %></td>
             <td><%= classlist.student.year_level %></td>
-            <% if admin? %>
-              <td class="text-end">
-                <%= button_to "Remove", classlist_path(classlist),
-                      method: :delete,
-                      class: "btn btn-sm btn-outline-danger",
-                      form: { data: { turbo_confirm: "Remove #{classlist.student.name} from this section?" } } %>
-              </td>
-            <% end %>
+            <td class="text-end">
+              <%= button_to "Remove", classlist_path(classlist),
+                    method: :delete,
+                    class: "btn btn-sm btn-outline-danger",
+                    form: { data: { turbo_confirm: "Remove #{classlist.student.name} from this section?" } } %>
+            </td>
           </tr>
         <% end %>
       </tbody>

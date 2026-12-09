@@ -112,7 +112,9 @@
             <th>Timeslot</th>
             <th>Teacher</th>
             <th>Units</th>
-            <th></th>
+            <% unless current_user.student? %>
+              <th></th>
+            <% end %>
           </tr>
         </thead>
         <tbody>

@@ -14,7 +14,7 @@ class ApplicationController < ActionController::Base
   before_action :enforce_session_timeout
   before_action :authenticate_user!
 
-  helper_method :current_user, :logged_in?, :admin?
+  helper_method :current_user, :logged_in?, :admin?, :staff?, :student?
 
   private
 
@@ -35,8 +35,26 @@ class ApplicationController < ActionController::Base
     current_user&.admin?
   end
 
+  def staff?
+    current_user&.staff?
+  end
+
+  def student?
+    current_user&.student?
+  end
+
   def require_admin!
     return if admin?
+
+    redirect_back(
+      fallback_location: root_path,
+      alert: "Access denied. You do not have permission to perform this action.",
+      status: :see_other
+    )
+  end
+
+  def require_staff_or_admin!
+    return if admin? || staff?
 
     redirect_back(
       fallback_location: root_path,

@@ -26,11 +26,12 @@ class StudentsController < ApplicationController
   def show
     add_breadcrumb @student.name, student_path(@student)
 
-    @classlist = Classlist.new(student: @student)
-
-    @available_sections = Section
-      .where.not(id: @student.section_ids)
-      .order(:name)
+    unless current_user.student?
+      @classlist = Classlist.new(student: @student)
+      @available_sections = Section
+        .where.not(id: @student.section_ids)
+        .order(:name)
+    end
   end
 
 # GET /students/search?q=a
@@ -176,16 +177,15 @@ end
   end
 
   def user_account_params
-    params.expect(user: [:email, :password])
+    params.expect(user: [ :email, :password ])
   end
+
   def student_item(student, group)
-  {
-    name: student.name,
-    subtitle: "#{student.program} · Year #{student.year_level}",
-    url: student_path(student),
-    group: group
-  }
+    {
+      name: student.name,
+      subtitle: "#{student.program} · Year #{student.year_level}",
+      url: student_path(student),
+      group: group
+    }
   end
 end
-
-
