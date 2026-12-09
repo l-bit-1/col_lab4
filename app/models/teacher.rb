@@ -7,6 +7,7 @@ class Teacher < ApplicationRecord
   end
 
   def monthly_salary
-    subjects.sum(:number_of_units) * (per_unit_rate || 0)
+    units = subjects.loaded? ? subjects.sum { |s| s.number_of_units.to_i } : subjects.sum(:number_of_units)
+    units * (per_unit_rate || 0)
   end
 end

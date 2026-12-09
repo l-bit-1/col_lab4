@@ -8,7 +8,7 @@ class TeachersController < ApplicationController
 
   # GET /teachers or /teachers.json
   def index
-    @teachers = Teacher.all
+    @teachers = Teacher.includes(:department, :subjects)
   end
 
 def search

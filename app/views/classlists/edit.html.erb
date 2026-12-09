@@ -1,10 +1,19 @@
 <% content_for :title, "Edit classlist" %>
 
-<div class="page-header glass rounded-4 p-4 mb-4">
-  <h1 class="h3 fw-bold mb-0">Edit classlist</h1>
-  <p class="text-body-secondary mb-0">
-    Move <%= @classlist.student&.name || "this student" %> to another section.
-  </p>
+<div class="page-header glass rounded-4 p-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+  <div class="d-flex align-items-center gap-3">
+    <i class="bi bi-list-check fs-2 text-navy"></i>
+    <div>
+      <h1 class="h3 fw-bold mb-0">Edit classlist</h1>
+      <p class="text-body-secondary mb-0">
+        Move <%= @classlist.student&.name || "this student" %> to another section.
+      </p>
+    </div>
+  </div>
+
+  <%= link_to classlists_path, class: "btn btn-outline-secondary" do %>
+    <i class="bi bi-arrow-left me-1"></i>Back
+  <% end %>
 </div>
 
 <div class="card form-panel mb-4">

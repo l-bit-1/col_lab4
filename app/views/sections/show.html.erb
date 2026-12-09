@@ -19,7 +19,7 @@
             <td class="pe-5"><%= classlist.student.program %></td>
             <td><%= classlist.student.year_level %></td>
             <td class="text-end">
-              <%= button_to "Remove", classlist_path(classlist),
+              <%= button_to "Remove", classlist_path(classlist, from_section: @section.id),
                     method: :delete,
                     class: "btn btn-sm btn-outline-danger",
                     form: { data: { turbo_confirm: "Remove #{classlist.student.name} from this section?" } } %>
@@ -41,6 +41,7 @@
   <%= link_to "Back to sections", sections_path, class: "btn btn-secondary" %>
 
   <% if admin? %>
-    <%= button_to "Destroy this section", @section, method: :delete, class: "btn btn-danger" %>
+    <%= button_to "Destroy this section", @section, method: :delete, class: "btn btn-danger",
+                  form: { data: { turbo_confirm: "Delete #{@section.name}? Its enrollments will be removed too." } } %>
   <% end %>
 </div>

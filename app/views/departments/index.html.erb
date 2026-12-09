@@ -20,8 +20,8 @@
                 <i class="bi bi-geo-alt"></i>
                 <%= department.location.presence || "No location set" %>
               </p>
-              <span class="badge text-bg-light border"><%= department.students_count %> students</span>
-              <span class="badge text-bg-light border"><%= department.teachers_count %> teachers</span>
+              <span class="badge text-bg-light border"><%= department.students_count.to_i %> students</span>
+              <span class="badge text-bg-light border"><%= department.teachers_count.to_i %> teachers</span>
             </div>
           </div>
         </div>

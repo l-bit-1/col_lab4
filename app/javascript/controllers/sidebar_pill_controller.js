@@ -34,9 +34,11 @@ export default class extends Controller {
     }
     this.onKeydown = (e) => this.keydown(e)
 
+    this.sidebar = document.getElementById("sidebar")
     document.addEventListener("turbo:before-visit", this.onBeforeVisit)
     document.addEventListener("turbo:load", this.onSync)
     window.addEventListener("resize", this.onSync)
+    this.sidebar?.addEventListener("shown.bs.offcanvas", this.onSync)
     this.element.addEventListener("mouseover", this.onOver)
     this.element.addEventListener("mouseleave", this.onLeave)
     this.element.addEventListener("mousemove", this.onMouseMove)
@@ -52,6 +54,7 @@ export default class extends Controller {
     document.removeEventListener("turbo:before-visit", this.onBeforeVisit)
     document.removeEventListener("turbo:load", this.onSync)
     window.removeEventListener("resize", this.onSync)
+    this.sidebar?.removeEventListener("shown.bs.offcanvas", this.onSync)
     this.element.removeEventListener("mouseover", this.onOver)
     this.element.removeEventListener("mouseleave", this.onLeave)
     this.element.removeEventListener("mousemove", this.onMouseMove)

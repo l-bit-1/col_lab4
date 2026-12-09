@@ -1,10 +1,12 @@
 class SessionsController < ApplicationController
+  skip_before_action :enforce_session_timeout, only: %i[new create]
   skip_before_action :authenticate_user!, only: %i[new create]
 
   rate_limit to: 10, within: 3.minutes, only: :create,
              with: -> { redirect_to new_session_path, alert: "Too many attempts. Try again in a few minutes." }
 
   def new
+    redirect_to root_path if logged_in?
   end
 
   def create

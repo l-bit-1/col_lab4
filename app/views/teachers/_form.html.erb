@@ -1,11 +1,10 @@
-<%= simple_form_for teacher do |form| %>
+<%= form_with model: teacher do |form| %>
   <% if teacher.errors.any? %>
     <div class="alert alert-danger">
-      <h5>
+      <h5 class="alert-heading h6 fw-bold mb-2">
         <%= pluralize(teacher.errors.count, "error") %>
         prohibited this teacher from being saved:
       </h5>
-
       <ul class="mb-0">
         <% teacher.errors.each do |error| %>
           <li><%= error.full_message %></li>
@@ -14,31 +13,43 @@
     </div>
   <% end %>
 
-  <%= form.input :name,
-                 input_html: { class: "form-control" } %>
+  <div class="mb-3">
+    <%= form.label :name, "Full name", class: "form-label fw-semibold" %>
+    <%= form.text_field :name, class: "form-control", placeholder: "e.g. Ada Lovelace", required: true %>
+  </div>
 
-  <%= form.input :email,
-                 input_html: { class: "form-control" } %>
+  <div class="row g-3 mb-3">
+    <div class="col-md-6">
+      <%= form.label :email, "Email", class: "form-label fw-semibold" %>
+      <%= form.email_field :email, class: "form-control", placeholder: "name@myadnu.local" %>
+    </div>
 
-  <%= form.input :specialization,
-                 input_html: { class: "form-control" } %>
+    <div class="col-md-6">
+      <%= form.label :specialization, "Specialization", class: "form-label fw-semibold" %>
+      <%= form.text_field :specialization, class: "form-control", placeholder: "e.g. Algorithms" %>
+    </div>
+  </div>
 
-  <%= form.input :department_id,
-                 label: "Department",
-                 collection: Department.order(:name),
-                 label_method: :name,
-                 value_method: :id,
-                 prompt: "Select a department",
-                 input_html: { class: "form-select" } %>
+  <div class="row g-3 mb-4">
+    <div class="col-md-7">
+      <%= form.label :department_id, "Department", class: "form-label fw-semibold" %>
+      <%= form.collection_select :department_id,
+            Department.order(:name), :id, :name,
+            { prompt: "Select a department" },
+            { class: "form-select", required: true } %>
+    </div>
 
-  <%= form.input :per_unit_rate,
-                 label: "Per Unit Rate (₱)",
-                 input_html: {
-                   step: 0.01,
-                   class: "form-control"
-                 } %>
+    <div class="col-md-5">
+      <%= form.label :per_unit_rate, "Per unit rate (₱)", class: "form-label fw-semibold" %>
+      <div class="input-group">
+        <span class="input-group-text">₱</span>
+        <%= form.number_field :per_unit_rate, step: 0.01, min: 0, class: "form-control", placeholder: "0.00" %>
+      </div>
+    </div>
+  </div>
 
-  <div class="mt-4">
-    <%= form.button :submit, class: "btn btn-primary" %>
+  <div class="d-flex flex-wrap gap-2 pt-3 border-top">
+    <%= form.submit teacher.persisted? ? "Save changes" : "Create teacher", class: "btn btn-primary" %>
+    <%= link_to "Cancel", teacher.persisted? ? teacher : teachers_path, class: "btn btn-outline-secondary" %>
   </div>
 <% end %>

@@ -13,25 +13,26 @@ export default class extends Controller {
   key(event) {
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
     const typing = this.typing(event.target)
+    if (typing) return
 
-    if (event.repeat) {
-    const now = performance.now()
-        if (this.lastAt && now - this.lastAt < 120) { event.preventDefault(); return }
-    }
-        this.lastAt = performance.now()
-
-    if (event.key === "/" && !typing) {                      // "/" jumps to the search box
+    if (event.key === "/") {                                 // "/" jumps to the search box
       const search = document.querySelector("main input[type='search']")
       if (search) { event.preventDefault(); search.focus() }
       return
     }
     if (event.key === "Escape") {                            // Esc hands scrolling back to the page
-      if (!typing) document.activeElement?.blur()
+      document.activeElement?.blur()
       return
     }
 
     const dir = DIRECTIONS[event.key]
-    if (!dir || typing) return
+    if (!dir) return
+
+    if (event.repeat) {
+      const now = performance.now()
+      if (this.lastAt && now - this.lastAt < 120) { event.preventDefault(); return }
+    }
+    this.lastAt = performance.now()
 
     const items = this.items()
     const from = document.activeElement

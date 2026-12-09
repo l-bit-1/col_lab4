@@ -14,18 +14,34 @@ export default class extends Controller {
   disconnect() {
     document.removeEventListener("click", this.onOutsideClick)
     clearTimeout(this.timer)
+    this.abortController?.abort()
   }
 
   search() {
     clearTimeout(this.timer)
+    this.abortController?.abort()
     const q = this.inputTarget.value.trim()
     if (!q) return this.close()
 
     this.timer = setTimeout(async () => {
-      const response = await fetch(`${this.urlValue}?q=${encodeURIComponent(q)}`, {
-        headers: { Accept: "application/json" }
-      })
-      this.render(await response.json())
+      this.abortController = new AbortController()
+      try {
+        const response = await fetch(`${this.urlValue}?q=${encodeURIComponent(q)}`, {
+          headers: { Accept: "application/json" },
+          signal: this.abortController.signal
+        })
+        if (response.status === 401) {
+          window.location.href = "/session/new"
+          return
+        }
+        if (!response.ok || !response.headers.get("content-type")?.includes("application/json")) {
+          this.close()
+          return
+        }
+        this.render(await response.json())
+      } catch (error) {
+        if (error.name !== "AbortError") this.close()
+      }
     }, 200)
   }
 

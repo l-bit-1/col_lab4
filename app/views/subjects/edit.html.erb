@@ -1,12 +1,26 @@
-<% content_for :title, "Editing subject" %>
+<% content_for :title, "Edit #{@subject.name}" %>
 
-<h1>Editing subject</h1>
+<div class="page-header glass rounded-4 p-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+  <div class="d-flex align-items-center gap-3">
+    <i class="bi bi-book fs-2 text-navy"></i>
+    <div>
+      <h1 class="h3 fw-bold mb-0">Edit subject</h1>
+      <p class="text-body-secondary mb-0">Update name or instructor for <%= @subject.name %>.</p>
+    </div>
+  </div>
 
-<%= render "form", subject: @subject %>
+  <div class="d-flex flex-wrap gap-2">
+    <%= link_to @subject, class: "btn btn-outline-secondary" do %>
+      <i class="bi bi-eye me-1"></i>View
+    <% end %>
+    <%= link_to subjects_path, class: "btn btn-outline-secondary" do %>
+      <i class="bi bi-arrow-left me-1"></i>Back
+    <% end %>
+  </div>
+</div>
 
-<br>
-
-<div>
-  <%= link_to "Show this subject", @subject %> |
-  <%= link_to "Back to subjects", subjects_path %>
+<div class="card form-panel mb-4">
+  <div class="card-body p-4">
+    <%= render "form", subject: @subject %>
+  </div>
 </div>

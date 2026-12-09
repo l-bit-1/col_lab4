@@ -131,11 +131,18 @@
     </div>
 
   <% else %>
-    <% if alert.present? %>
-      <div class="container mt-4">
-        <div class="alert alert-danger"><%= alert %></div>
-      </div>
-    <% end %>
+    <div class="flash-strip">
+      <% flash.each do |type, message| %>
+        <% kind = type.to_sym == :alert ? "danger" : "success" %>
+        <div class="flash-toast flash-toast--<%= kind %>"
+             role="status"
+             data-controller="flash"
+             data-flash-duration-value="<%= type.to_sym == :alert ? 5000 : 2500 %>">
+          <span><%= message %></span>
+          <button type="button" class="btn-close" data-action="flash#close" aria-label="Close"></button>
+        </div>
+      <% end %>
+    </div>
     <%= yield %>
   <% end %>
 </body>

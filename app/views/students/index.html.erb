@@ -62,7 +62,7 @@
             <td class="text-end"><%= student.subjects_count %></td>
             <td class="text-end"><%= student.number_of_units %></td>
             <% if admin? %>
-              <td class="text-end"><%= number_to_currency student.tuition_fee, unit: "P" %></td>
+              <td class="text-end"><%= number_to_currency student.tuition_fee, unit: "₱" %></td>
               <td class="text-end text-nowrap">
                 <div class="d-inline-flex gap-1">
                   <%= link_to edit_student_path(student),

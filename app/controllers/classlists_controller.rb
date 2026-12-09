@@ -67,11 +67,12 @@ class ClasslistsController < ApplicationController
   # DELETE /classlists/1 or /classlists/1.json
   def destroy
     student = Student.find_by(id: params[:from_student])
+    section = Section.find_by(id: params[:from_section])
 
     @classlist.destroy!
 
     respond_to do |format|
-      format.html { redirect_to student || classlists_path, notice: "Classlist was successfully destroyed.", status: :see_other }
+      format.html { redirect_to student || section || classlists_path, notice: "Classlist was successfully destroyed.", status: :see_other }
       format.json { head :no_content }
     end
   end

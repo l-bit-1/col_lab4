@@ -1,11 +1,21 @@
 <% content_for :title, "New laboratory" %>
 
-<h1>New laboratory</h1>
+<div class="page-header glass rounded-4 p-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+  <div class="d-flex align-items-center gap-3">
+    <i class="bi bi-pc-display fs-2 text-navy"></i>
+    <div>
+      <h1 class="h3 fw-bold mb-0">New laboratory</h1>
+      <p class="text-body-secondary mb-0">Register a laboratory room and link it to a department.</p>
+    </div>
+  </div>
 
-<%= render "form", laboratory: @laboratory %>
+  <%= link_to laboratories_path, class: "btn btn-outline-secondary" do %>
+    <i class="bi bi-arrow-left me-1"></i>Back
+  <% end %>
+</div>
 
-<br>
-
-<div>
-  <%= link_to "Back to laboratories", laboratories_path %>
+<div class="card form-panel mb-4">
+  <div class="card-body p-4">
+    <%= render "form", laboratory: @laboratory %>
+  </div>
 </div>
