@@ -1,4 +1,4 @@
-<%= render @section %>
+﻿<%= render @section %>
 
 <% unless current_user.student? %>
   <h3>List of Students:</h3>
@@ -10,14 +10,25 @@
           <th class="pe-5">Name</th>
           <th class="pe-5">Program</th>
           <th>Year Level</th>
+          <% if admin? %>
+            <th></th>
+          <% end %>
         </tr>
       </thead>
       <tbody>
-        <% @section.classlists.each do |classlist| %>
+        <% @section.classlists.includes(:student).each do |classlist| %>
           <tr>
             <td class="pe-5"><%= classlist.student.name %></td>
             <td class="pe-5"><%= classlist.student.program %></td>
             <td><%= classlist.student.year_level %></td>
+            <% if admin? %>
+              <td class="text-end">
+                <%= button_to "Remove", classlist_path(classlist),
+                      method: :delete,
+                      class: "btn btn-sm btn-outline-danger",
+                      form: { data: { turbo_confirm: "Remove #{classlist.student.name} from this section?" } } %>
+              </td>
+            <% end %>
           </tr>
         <% end %>
       </tbody>
@@ -29,17 +40,12 @@
 
 <div class="d-flex gap-2">
   <% if admin? %>
-    <%= link_to "Edit this section",
-        edit_section_path(@section),
-        class: "btn btn-warning" %>
-
-    <%= button_to "Destroy this section",
-        @section,
-        method: :delete,
-        class: "btn btn-danger" %>
+    <%= link_to "Edit this section", edit_section_path(@section), class: "btn btn-warning" %>
   <% end %>
 
-  <%= link_to "Back to sections",
-      sections_path,
-      class: "btn btn-secondary" %>
+  <%= link_to "Back to sections", sections_path, class: "btn btn-secondary" %>
+
+  <% if admin? %>
+    <%= button_to "Destroy this section", @section, method: :delete, class: "btn btn-danger" %>
+  <% end %>
 </div>
