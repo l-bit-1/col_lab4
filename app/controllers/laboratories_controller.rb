@@ -9,9 +9,9 @@ class LaboratoriesController < ApplicationController
   def index
     @laboratories =
       if current_user.student?
-        current_user.student ? Laboratory.where(department_id: current_user.student.department_id) : Laboratory.none
+        current_user.student ? Laboratory.includes(:department).where(department_id: current_user.student.department_id) : Laboratory.none
       else
-        Laboratory.all
+        Laboratory.includes(:department)
       end
   end
 
