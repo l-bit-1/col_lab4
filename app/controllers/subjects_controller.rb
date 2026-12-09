@@ -7,11 +7,31 @@ class SubjectsController < ApplicationController
 
   # GET /subjects or /subjects.json
   def index
-    @subjects = Subject.all
+    @subjects =
+      if current_user.student?
+        if current_user.student
+          Subject.joins(sections: :classlists)
+                 .where(classlists: { student_id: current_user.student.id })
+                 .distinct
+        else
+          Subject.none
+        end
+      else
+        Subject.all
+      end
   end
 
   # GET /subjects/1 or /subjects/1.json
   def show
+    @sections =
+      if current_user.student?
+        @subject.sections.joins(:classlists)
+                .where(classlists: { student_id: current_user.student.id })
+                .distinct
+      else
+        @subject.sections
+      end
+
     add_breadcrumb @subject.name, subject_path(@subject)
   end
 
@@ -104,7 +124,17 @@ class SubjectsController < ApplicationController
 
   # Load the subject for show, edit, update, and destroy.
   def set_subject
-    @subject = Subject.find(params.expect(:id))
+    if current_user.student?
+      @subject =
+        current_user.student&.classlists
+                     &.joins(:section)
+                     &.where(sections: { subject_id: params[:id] })
+                     &.exists? ? Subject.find(params[:id]) : nil
+
+      raise ActiveRecord::RecordNotFound unless @subject
+    else
+      @subject = Subject.find(params.expect(:id))
+    end
   end
 
   # Only allow trusted parameters.

@@ -25,7 +25,7 @@
               <%= link_to classlist.student&.name || "Unknown student", classlist,
                     class: "fw-semibold text-decoration-none text-body" %>
 
-              
+              <% unless student? %>
                 <div class="d-inline-flex gap-1">
                   <%= link_to edit_classlist_path(classlist),
                         class: "btn btn-sm btn-outline-secondary", title: "Edit" do %>
@@ -37,7 +37,7 @@
                     <i class="bi bi-trash"></i>
                   <% end %>
                 </div>
-              
+              <% end %>
             </div>
           <% end %>
         </div>

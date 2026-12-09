@@ -1,7 +1,7 @@
 Rails.application.routes.draw do
   root "home#index"
 
-  resource:session, only: [:new,:create,:destroy] 
+  resource :session, only: [ :new, :create, :destroy ]
 
   resources :laboratories
   resources :classlists
@@ -11,13 +11,17 @@ Rails.application.routes.draw do
 
   resources :students do
     collection do
-     get :search
-   end
+      get :search
+    end
+
+    member do
+      post :create_account
+    end
   end
 
   resources :teachers do
-  collection do
-    get :search
-   end
+    collection do
+      get :search
+    end
   end
 end

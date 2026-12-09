@@ -7,7 +7,12 @@ class LaboratoriesController < ApplicationController
 
   # GET /laboratories or /laboratories.json
   def index
-    @laboratories = Laboratory.all
+    @laboratories =
+      if current_user.student?
+        current_user.student ? Laboratory.where(department_id: current_user.student.department_id) : Laboratory.none
+      else
+        Laboratory.all
+      end
   end
 
   # GET /laboratories/1 or /laboratories/1.json
@@ -65,7 +70,12 @@ class LaboratoriesController < ApplicationController
   private
 
   def set_laboratory
-    @laboratory = Laboratory.find(params.expect(:id))
+    if current_user.student?
+      @laboratory = current_user.student&.department&.laboratories&.find_by(id: params[:id])
+      raise ActiveRecord::RecordNotFound unless @laboratory
+    else
+      @laboratory = Laboratory.find(params.expect(:id))
+    end
   end
 
   def laboratory_params

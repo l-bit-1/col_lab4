@@ -1,21 +1,24 @@
 class DepartmentsController < ApplicationController
-  before_action :set_department, only: %i[show edit update destroy]
   before_action :require_admin!, except: %i[index show]
+  before_action :set_department, only: %i[show edit update destroy]
 
   add_breadcrumb "Home", :root_path
   add_breadcrumb "Departments", :departments_path
 
   # GET /departments or /departments.json
   def index
-    @departments = Department.all
+    @departments =
+      if current_user.student?
+        current_user.student ? Department.where(id: current_user.student.department_id) : Department.none
+      else
+        Department.all
+      end
   end
 
-# GET /departments/1 or /departments/1.json
-# GET /departments/1 or /departments/1.json
-def show
-  @department = Department.includes(:teachers, :laboratories, :students).find(params[:id])
-  add_breadcrumb @department.name, department_path(@department)
-end
+  # GET /departments/1 or /departments/1.json
+  def show
+    add_breadcrumb @department.name, department_path(@department)
+  end
 
   # GET /departments/new
   def new
@@ -67,7 +70,16 @@ end
   private
 
   def set_department
-    @department = Department.find(params.expect(:id))
+    scope = action_name == "show" ? Department.includes(:teachers, :laboratories, :students) : Department
+
+    if current_user.student?
+      department_id = current_user.student&.department_id
+      raise ActiveRecord::RecordNotFound unless department_id && department_id.to_s == params[:id].to_s
+
+      @department = scope.find(department_id)
+    else
+      @department = scope.find(params.expect(:id))
+    end
   end
 
   def department_params

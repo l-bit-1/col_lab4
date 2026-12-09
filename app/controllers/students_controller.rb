@@ -1,12 +1,16 @@
 class StudentsController < ApplicationController
   before_action :require_admin!, except: %i[index show search]
-  before_action :set_student, only: %i[show edit update destroy]
+  before_action :set_student, only: %i[show edit update destroy create_account]
 
   add_breadcrumb "Home", :root_path
   add_breadcrumb "Students", :students_path
 
   # GET /students or /students.json
   def index
+    if current_user.student?
+      return redirect_to(root_path, alert: "No student profile is linked to your account.") unless current_user.student
+      return redirect_to student_path(current_user.student)
+    end
     @q = Student.ransack(params[:q])
 
     @pagy, @students = pagy(
@@ -22,15 +26,17 @@ class StudentsController < ApplicationController
   def show
     add_breadcrumb @student.name, student_path(@student)
 
-    @classlist = Classlist.new(student: @student)
-
-    @available_sections = Section
-      .where.not(id: @student.section_ids)
-      .order(:name)
+    unless current_user.student?
+      @classlist = Classlist.new(student: @student)
+      @available_sections = Section
+        .where.not(id: @student.section_ids)
+        .order(:name)
+    end
   end
 
 # GET /students/search?q=a
 def search
+  return render(json: []) if current_user.student?
   q = params[:q].to_s.strip
   return render(json: []) if q.blank?
 
@@ -128,11 +134,34 @@ end
     end
   end
 
+
+  def create_account
+    if @student.user.present?
+      redirect_to @student, alert: "This student already has an account."
+      return
+    end
+
+    user = User.new(user_account_params.merge(role: "student"))
+
+    User.transaction do
+      user.save!
+      @student.update!(user: user)
+    end
+
+    redirect_to @student, notice: "Student account created successfully."
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to @student, alert: e.record.errors.full_messages.to_sentence
+  end
   private
 
   # Load the student for show, edit, update, and destroy.
   def set_student
-    @student = Student.find(params.expect(:id))
+    if current_user.student?
+      @student = current_user.student
+      raise ActiveRecord::RecordNotFound unless @student && @student.id.to_s == params[:id].to_s
+    else
+      @student = Student.find(params.expect(:id))
+    end
   end
 
   # Only allow trusted parameters.
@@ -147,12 +176,16 @@ end
     )
   end
 
+  def user_account_params
+    params.expect(user: [ :email, :password ])
+  end
+
   def student_item(student, group)
-  {
-    name: student.name,
-    subtitle: "#{student.program} · Year #{student.year_level}",
-    url: student_path(student),
-    group: group
-  }
+    {
+      name: student.name,
+      subtitle: "#{student.program} · Year #{student.year_level}",
+      url: student_path(student),
+      group: group
+    }
   end
 end
