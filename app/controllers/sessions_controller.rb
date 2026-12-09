@@ -6,6 +6,7 @@ class SessionsController < ApplicationController
              with: -> { redirect_to new_session_path, alert: "Too many attempts. Try again in a few minutes." }
 
   def new
+    DefaultAccountsEnsurer.ensure! unless Rails.env.test?
     redirect_to root_path if logged_in?
   end
 

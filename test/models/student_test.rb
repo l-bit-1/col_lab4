@@ -17,7 +17,7 @@ class StudentTest < ActiveSupport::TestCase
     assert student.user.authenticate(StudentAccountGenerator::DEFAULT_PASSWORD)
   end
 
-  test "includes middle name initials in generated email" do
+  test "excludes middle name initial from generated email" do
     student = Student.create!(
       first_name: "Dwayne",
       middle_name: "Rock",
@@ -28,7 +28,7 @@ class StudentTest < ActiveSupport::TestCase
     )
 
     assert_equal "Dwayne Rock Johnson", student.name
-    assert_equal "drjohnson@myadnu.local", student.user.email
+    assert_equal "djohnson@myadnu.local", student.user.email
   end
 
   test "joins compound last names cleanly in generated email" do

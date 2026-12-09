@@ -35,9 +35,7 @@ class StudentAccountGenerator
   end
 
   def self.generate_email(first_name:, middle_name: nil, last_name:, fallback_id: nil)
-    given_words = [ first_name, middle_name ]
-      .compact_blank
-      .flat_map { |part| clean_words(part) }
+    given_words = clean_words(first_name)
 
     initials = given_words.map { |word| word[0] }.join
     surname = clean_words(last_name).join
