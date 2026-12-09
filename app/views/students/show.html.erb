@@ -27,10 +27,13 @@
     <div class="card-header">Student Login Account</div>
     <div class="card-body">
       <% if @student.user.present? %>
-        <p class="mb-0">
-          Account already linked:
+        <p class="mb-1">
+          Account linked:
           <strong><%= @student.user.email %></strong>
         </p>
+        <small class="text-muted">
+          Default password for auto-generated accounts: <code><%= StudentAccountGenerator::DEFAULT_PASSWORD %></code>
+        </small>
       <% else %>
         <p class="text-muted">
           Create a login account for this student.

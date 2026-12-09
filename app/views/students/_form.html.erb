@@ -13,10 +13,29 @@
     </div>
   <% end %>
 
-  <div class="mb-3">
-    <%= form.label :name, "Student name", class: "form-label fw-semibold" %>
-    <%= form.text_field :name, class: "form-control", placeholder: "e.g. Maria Santos", required: true %>
+  <div class="row g-3 mb-3">
+    <div class="col-md-4">
+      <%= form.label :first_name, "First name", class: "form-label fw-semibold" %>
+      <%= form.text_field :first_name, class: "form-control", placeholder: "e.g. Dwayne", required: true %>
+    </div>
+
+    <div class="col-md-4">
+      <%= form.label :middle_name, "Middle name", class: "form-label fw-semibold" %>
+      <%= form.text_field :middle_name, class: "form-control", placeholder: "Optional" %>
+    </div>
+
+    <div class="col-md-4">
+      <%= form.label :last_name, "Last name", class: "form-label fw-semibold" %>
+      <%= form.text_field :last_name, class: "form-control", placeholder: "e.g. Dela Cruz", required: true %>
+    </div>
   </div>
+
+  <% unless student.persisted? %>
+    <div class="form-text mb-3">
+      <i class="bi bi-info-circle me-1"></i>
+      A student login (<code>&lt;initials&gt;&lt;lastname&gt;@myadnu.local</code>, default password <code><%= StudentAccountGenerator::DEFAULT_PASSWORD %></code>) is generated automatically.
+    </div>
+  <% end %>
 
   <div class="mb-3">
     <%= form.label :program, "Program", class: "form-label fw-semibold" %>
