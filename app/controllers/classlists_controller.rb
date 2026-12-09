@@ -1,5 +1,4 @@
 class ClasslistsController < ApplicationController
-  before_action :require_admin!, except: %i[index show]
   before_action :set_classlist, only: %i[show edit update destroy]
 
   add_breadcrumb "Home", :root_path

@@ -51,11 +51,11 @@
                     class: "stretched-link text-decoration-none text-body-secondary" %>
             </div>
              
-            <% if admin? %>
+            <% if admin? || c[:label] == "Class Lists" %>
               <%= link_to "+", c[:new],
                     class: "btn btn-sm btn-outline-secondary position-relative",
                     style: "z-index: 2;",
-                    title: "Add #{c[:label].downcase.singularize}" %>
+                    title: (c[:label] == "Class Lists" ? "Update class lists" : "Add #{c[:label].downcase.singularize}") %>
             <% end %>
           </div>
         </div>

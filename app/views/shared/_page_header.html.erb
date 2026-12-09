@@ -6,9 +6,9 @@
     <% end %>
   </div>
 
-  <% if local_assigns[:new_path].present? && admin? %>
+  <% if local_assigns[:new_path].present? && (admin? || local_assigns[:staff_ok]) %>
     <%= link_to new_path, class: "btn btn-primary" do %>
-      <i class="bi bi-plus-lg me-1"></i><%= local_assigns[:new_label] || "New" %>
+      <i class="bi <%= local_assigns[:new_icon] || 'bi-plus-lg' %> me-1"></i>
     <% end %>
   <% end %>
 </div>
