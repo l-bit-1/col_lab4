@@ -40,7 +40,7 @@ def search
   q = params[:q].to_s.strip
   return render(json: []) if q.blank?
 
-  starts   = Student.ransack(name_start: q).result.order(:name).limit(100).to_a
+  starts   = Student.ransack(name_start: q).result.order(:name).limit(10).to_a
   contains = Student.ransack(name_cont: q).result
                     .where.not(id: starts.map(&:id))
                     .order(:name).limit(5).to_a

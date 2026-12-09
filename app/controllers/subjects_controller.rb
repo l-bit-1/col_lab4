@@ -10,14 +10,17 @@ class SubjectsController < ApplicationController
     @subjects =
       if current_user.student?
         if current_user.student
-          Subject.joins(sections: :classlists)
+          @enrolled_section_ids = current_user.student.section_ids.to_set
+          Subject.includes(:teacher, :sections)
+                 .joins(sections: :classlists)
                  .where(classlists: { student_id: current_user.student.id })
                  .distinct
         else
+          @enrolled_section_ids = Set.new
           Subject.none
         end
       else
-        Subject.all
+        Subject.includes(:teacher, :sections)
       end
   end
 

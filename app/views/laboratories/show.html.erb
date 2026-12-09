@@ -16,6 +16,7 @@
     <%= button_to "Destroy this laboratory",
         @laboratory,
         method: :delete,
-        class: "btn btn-danger" %>
+        class: "btn btn-danger",
+        form: { data: { turbo_confirm: "Delete #{@laboratory.name}?" } } %>
   <% end %>
 </div>

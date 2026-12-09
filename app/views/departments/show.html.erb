@@ -31,8 +31,8 @@
 <%# Quick counts %>
 <div class="row row-cols-1 row-cols-sm-3 g-3 mb-4">
   <% [
-    ["bi-people",       @department.students_count,            "Students"],
-    ["bi-person-badge", @department.teachers_count,            "Teachers"],
+    ["bi-people",       @department.students_count.to_i,       "Students"],
+    ["bi-person-badge", @department.teachers_count.to_i,       "Teachers"],
     ["bi-pc-display",   @department.laboratories.size,         "Laboratories"]
   ].each do |icon, count, label| %>
     <div class="col">

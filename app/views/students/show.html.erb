@@ -16,7 +16,8 @@
   <%= link_to "Back to Students", students_path, class: "btn btn-outline-secondary" %>
 <% end %>
   <% if admin? %>
-    <%= button_to "Delete", @student, method: :delete, class: "btn btn-danger" %>
+    <%= button_to "Delete", @student, method: :delete, class: "btn btn-danger",
+                  form: { data: { turbo_confirm: "Delete #{@student.name}?" } } %>
   <% end %>
 </div>
 </div>
@@ -85,10 +86,12 @@
             <div class="fs-3 fw-bold"><%= @student.number_of_units %></div>
             <div class="small text-muted">Units</div>
           </div>
-          <div class="col border-start">
-            <div class="fs-3 fw-bold"><%= number_to_currency @student.tuition_fee, unit: "P" %></div>
-            <div class="small text-muted">Tuition Fee</div>
-          </div>
+          <% if admin? || student? %>
+            <div class="col border-start">
+              <div class="fs-3 fw-bold"><%= number_to_currency @student.tuition_fee, unit: "₱" %></div>
+              <div class="small text-muted">Tuition Fee</div>
+            </div>
+          <% end %>
         </div>
       </div>
     </div>

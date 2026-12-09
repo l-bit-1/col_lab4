@@ -68,7 +68,7 @@
       <% @teachers.each do |teacher| %>
         <%= link_to teacher_path(teacher),
           class: "glass rounded-pill d-inline-flex align-items-center gap-2 py-1 ps-1 pe-3 text-decoration-none text-body" do %>
-          <span class="avatar-chip"><%= teacher.name.to_s.first.upcase %></span>
+          <span class="avatar-chip"><%= teacher.name.to_s.first.to_s.upcase %></span>
           <span>
             <%= teacher.name %>
             <small class="text-body-secondary">· <%= teacher.department&.name %></small>
