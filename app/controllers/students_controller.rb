@@ -64,9 +64,16 @@ end
 
     respond_to do |format|
       if @student.save
+        notice =
+          if @student.user.present?
+            "Student was successfully created. Login: #{@student.user.email} (Password: #{StudentAccountGenerator::DEFAULT_PASSWORD})"
+          else
+            "Student was successfully created."
+          end
+
         format.html do
           redirect_to @student,
-                      notice: "Student was successfully created."
+                      notice: notice
         end
 
         format.json do
@@ -168,7 +175,9 @@ end
   def student_params
     params.expect(
       student: [
-        :name,
+        :first_name,
+        :middle_name,
+        :last_name,
         :year_level,
         :program,
         :department_id

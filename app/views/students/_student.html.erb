@@ -1,6 +1,14 @@
 <dl class="row mb-0" id="<%= dom_id student %>">
-  <dt class="col-5 text-muted fw-normal">Name</dt>
-  <dd class="col-7 fw-semibold"><%= student.name %></dd>
+  <dt class="col-5 text-muted fw-normal">First Name</dt>
+  <dd class="col-7 fw-semibold"><%= student.first_name %></dd>
+
+  <% if student.middle_name.present? %>
+    <dt class="col-5 text-muted fw-normal">Middle Name</dt>
+    <dd class="col-7"><%= student.middle_name %></dd>
+  <% end %>
+
+  <dt class="col-5 text-muted fw-normal">Last Name</dt>
+  <dd class="col-7 fw-semibold"><%= student.last_name %></dd>
 
   <dt class="col-5 text-muted fw-normal">Year Level</dt>
   <dd class="col-7"><%= student.year_level %></dd>

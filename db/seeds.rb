@@ -49,14 +49,14 @@ end
 
 # 5. Students (need a department)
 student_data = [
-  ["Maria Santos",  1, "BS Computer Engineering", cpe],
-  ["Juan Dela Cruz", 2, "BS Computer Engineering", cpe],
-  ["Ana Reyes",     3, "BS Computer Science",     cs],
-  ["Luis Garcia",   4, "BS Computer Science",     cs]
+  [ "Maria", nil, "Santos",    1, "BS Computer Engineering", cpe ],
+  [ "Juan",  nil, "Dela Cruz", 2, "BS Computer Engineering", cpe ],
+  [ "Ana",   nil, "Reyes",     3, "BS Computer Science",     cs ],
+  [ "Luis",  nil, "Garcia",    4, "BS Computer Science",     cs ]
 ]
 
-students = student_data.map do |name, year, program, dept|
-  Student.find_or_create_by!(name: name) do |s|
+students = student_data.map do |first_name, middle_name, last_name, year, program, dept|
+  Student.find_or_create_by!(first_name: first_name, middle_name: middle_name, last_name: last_name) do |s|
     s.year_level = year
     s.program = program
     s.department = dept
@@ -87,10 +87,12 @@ else
     units = rand(12..24)
 
     Student.create!(
-      name: Faker::Name.name,
+      first_name: Faker::Name.first_name,
+      middle_name: (rand < 0.4 ? Faker::Name.first_name : nil),
+      last_name: Faker::Name.last_name,
       department: departments.sample,
-      program: ["BS Computer Engineering", "BS Information Technology",
-                "BS Computer Science", "BS Electronics Engineering"].sample,
+      program: [ "BS Computer Engineering", "BS Information Technology",
+                "BS Computer Science", "BS Electronics Engineering" ].sample,
       year_level: rand(1..4),
       number_of_units: units,
       subjects_count: rand(4..8),
@@ -101,18 +103,12 @@ else
   puts "Successfully generated #{remaining} student records."
 end
 
+# Backfill any existing students that still don't have a login account
+Student.where(user_id: nil).find_each do |student|
+  StudentAccountGenerator.create_for!(student)
+end
+
 # 7. Default User Accounts
+DefaultAccountsEnsurer.ensure!
 
-admin = User.find_or_initialize_by(email: "admin@myadnu.local")
-admin.password = "Admin12345!"
-admin.password_confirmation = "Admin12345!"
-admin.role = "admin"
-admin.save!
-
-staff = User.find_or_initialize_by(email: "staff@myadnu.local")
-staff.password = "Staff12345!"
-staff.password_confirmation = "Staff12345!"
-staff.role = "staff"
-staff.save!
-
-puts "Default user accounts created successfully."
+puts "Default user accounts verified successfully."

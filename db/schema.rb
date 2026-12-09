@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_143721) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_141600) do
   create_table "classlists", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.bigint "section_id", null: false
@@ -53,6 +53,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_143721) do
   create_table "students", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.bigint "department_id", null: false
+    t.string "first_name"
+    t.string "last_name"
+    t.string "middle_name"
     t.string "name"
     t.integer "number_of_units", default: 0
     t.string "program"

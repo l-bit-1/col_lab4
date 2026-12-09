@@ -17,7 +17,7 @@ class StudentsControllerTest < ActionDispatch::IntegrationTest
 
   test "should create student" do
     assert_difference("Student.count") do
-      post students_url, params: { student: { department_id: @student.department_id, name: @student.name, program: @student.program, year_level: @student.year_level } }
+      post students_url, params: { student: { department_id: @student.department_id, first_name: @student.first_name, middle_name: @student.middle_name, last_name: @student.last_name, program: @student.program, year_level: @student.year_level } }
     end
 
     assert_redirected_to student_url(Student.last)
@@ -34,7 +34,7 @@ class StudentsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "should update student" do
-    patch student_url(@student), params: { student: { department_id: @student.department_id, name: @student.name, program: @student.program, year_level: @student.year_level } }
+    patch student_url(@student), params: { student: { department_id: @student.department_id, first_name: @student.first_name, middle_name: @student.middle_name, last_name: @student.last_name, program: @student.program, year_level: @student.year_level } }
     assert_redirected_to student_url(@student)
   end
 

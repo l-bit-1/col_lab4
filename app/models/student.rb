@@ -5,10 +5,14 @@ class Student < ApplicationRecord
   has_many :classlists, dependent: :destroy
   has_many :sections, through: :classlists
 
+  before_validation :sync_name_fields
+  validates :first_name, :last_name, presence: true
+
+  after_create :create_default_user_account, unless: -> { user_id.present? }
   after_destroy :destroy_student_user
 
   def self.ransackable_attributes(auth_object = nil)
-    %w[name year_level program]
+    %w[name first_name middle_name last_name year_level program]
   end
 
   def self.ransackable_associations(auth_object = nil)
@@ -16,6 +20,27 @@ class Student < ApplicationRecord
   end
 
   private
+
+  def sync_name_fields
+    self.first_name = first_name.to_s.strip.presence
+    self.middle_name = middle_name.to_s.strip.presence
+    self.last_name = last_name.to_s.strip.presence
+
+    if first_name.blank? && last_name.blank? && name.present?
+      parts = StudentAccountGenerator.parse_full_name(name)
+      self.first_name = parts[:first_name]
+      self.middle_name = parts[:middle_name]
+      self.last_name = parts[:last_name]
+    end
+
+    if first_name.present? || last_name.present?
+      self.name = [ first_name, middle_name, last_name ].compact_blank.join(" ")
+    end
+  end
+
+  def create_default_user_account
+    StudentAccountGenerator.create_for!(self)
+  end
 
   def destroy_student_user
     user.destroy if user&.student?
