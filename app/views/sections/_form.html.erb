@@ -1,11 +1,10 @@
-<%= simple_form_for(section) do |form| %>
+<%= form_with model: section do |form| %>
   <% if section.errors.any? %>
     <div class="alert alert-danger">
-      <h5>
+      <h5 class="alert-heading h6 fw-bold mb-2">
         <%= pluralize(section.errors.count, "error") %>
         prohibited this section from being saved:
       </h5>
-
       <ul class="mb-0">
         <% section.errors.each do |error| %>
           <li><%= error.full_message %></li>
@@ -14,35 +13,35 @@
     </div>
   <% end %>
 
-  <div class="mb-3">
-    <%= form.input :name,
-                   label: "Section Name",
-                   input_html: { class: "form-control" } %>
+  <div class="row g-3 mb-3">
+    <div class="col-md-5">
+      <%= form.label :name, "Section name", class: "form-label fw-semibold" %>
+      <%= form.text_field :name, class: "form-control", placeholder: "e.g. DSA-A", required: true %>
+    </div>
+
+    <div class="col-md-7">
+      <%= form.label :subject_id, "Subject", class: "form-label fw-semibold" %>
+      <%= form.collection_select :subject_id,
+            Subject.order(:name), :id, :name,
+            { prompt: "Select a subject" },
+            { class: "form-select", required: true } %>
+    </div>
   </div>
 
-  <div class="mb-3">
-    <%= form.input :room,
-                   label: "Room",
-                   input_html: { class: "form-control" } %>
+  <div class="row g-3 mb-4">
+    <div class="col-md-6">
+      <%= form.label :room, "Room", class: "form-label fw-semibold" %>
+      <%= form.text_field :room, class: "form-control", placeholder: "e.g. Room 101" %>
+    </div>
+
+    <div class="col-md-6">
+      <%= form.label :timeslot, "Timeslot", class: "form-label fw-semibold" %>
+      <%= form.text_field :timeslot, class: "form-control", placeholder: "e.g. MWF 9:00-10:00" %>
+    </div>
   </div>
 
-  <div class="mb-3">
-    <%= form.input :timeslot,
-                   label: "Timeslot",
-                   input_html: { class: "form-control" } %>
-  </div>
-
-  <div class="mb-3">
-    <%= form.input :subject_id,
-                   label: "Subject",
-                   collection: Subject.order(:name),
-                   value_method: :id,
-                   label_method: :name,
-                   prompt: "Select a subject",
-                   input_html: { class: "form-select" } %>
-  </div>
-
-  <div class="mt-4">
-    <%= form.button :submit, class: "btn btn-primary" %>
+  <div class="d-flex flex-wrap gap-2 pt-3 border-top">
+    <%= form.submit section.persisted? ? "Save changes" : "Create section", class: "btn btn-primary" %>
+    <%= link_to "Cancel", section.persisted? ? section : sections_path, class: "btn btn-outline-secondary" %>
   </div>
 <% end %>

@@ -1,12 +1,28 @@
-<% content_for :title, "Editing student" %>
+<% content_for :title, "Edit #{@student.name}" %>
 
-<h1>Editing student</h1>
+<div class="page-header glass rounded-4 p-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+  <div class="d-flex align-items-center gap-3">
+    <span class="avatar-chip" style="width: 48px; height: 48px; font-size: 1.2rem;">
+      <%= @student.name.to_s.first.to_s.upcase %>
+    </span>
+    <div>
+      <h1 class="h3 fw-bold mb-0">Edit student</h1>
+      <p class="text-body-secondary mb-0">Update academic details for <%= @student.name %>.</p>
+    </div>
+  </div>
 
-<%= render "form", student: @student %>
+  <div class="d-flex flex-wrap gap-2">
+    <%= link_to @student, class: "btn btn-outline-secondary" do %>
+      <i class="bi bi-eye me-1"></i>View
+    <% end %>
+    <%= link_to students_path, class: "btn btn-outline-secondary" do %>
+      <i class="bi bi-arrow-left me-1"></i>Back
+    <% end %>
+  </div>
+</div>
 
-<br>
-
-<div>
-  <%= link_to "Show this student", @student %> |
-  <%= link_to "Back to students", students_path %>
+<div class="card form-panel mb-4">
+  <div class="card-body p-4">
+    <%= render "form", student: @student %>
+  </div>
 </div>

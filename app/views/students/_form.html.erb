@@ -1,11 +1,10 @@
-<%= simple_form_for student do |form| %>
+<%= form_with model: student do |form| %>
   <% if student.errors.any? %>
     <div class="alert alert-danger">
-      <h5>
+      <h5 class="alert-heading h6 fw-bold mb-2">
         <%= pluralize(student.errors.count, "error") %>
         prohibited this student from being saved:
       </h5>
-
       <ul class="mb-0">
         <% student.errors.each do |error| %>
           <li><%= error.full_message %></li>
@@ -14,29 +13,36 @@
     </div>
   <% end %>
 
-  <%= form.input :name,
-                 label: "Student Name",
-                 input_html: { class: "form-control" } %>
+  <div class="mb-3">
+    <%= form.label :name, "Student name", class: "form-label fw-semibold" %>
+    <%= form.text_field :name, class: "form-control", placeholder: "e.g. Maria Santos", required: true %>
+  </div>
 
-  <%= form.input :year_level,
-                 label: "Year Level",
-                 collection: 1..4,
-                 prompt: "Select year level",
-                 input_html: { class: "form-select" } %>
+  <div class="mb-3">
+    <%= form.label :program, "Program", class: "form-label fw-semibold" %>
+    <%= form.text_field :program, class: "form-control", placeholder: "e.g. BS Computer Science" %>
+  </div>
 
-  <%= form.input :program,
-                 label: "Program",
-                 input_html: { class: "form-control" } %>
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <%= form.label :year_level, "Year level", class: "form-label fw-semibold" %>
+      <%= form.select :year_level,
+            (1..4).map { |y| [ "Year #{y}", y ] },
+            { prompt: "Select year level" },
+            { class: "form-select" } %>
+    </div>
 
-  <%= form.input :department_id,
-                 label: "Department",
-                 collection: Department.order(:name),
-                 label_method: :name,
-                 value_method: :id,
-                 prompt: "Select a department",
-                 input_html: { class: "form-select" } %>
+    <div class="col-md-8">
+      <%= form.label :department_id, "Department", class: "form-label fw-semibold" %>
+      <%= form.collection_select :department_id,
+            Department.order(:name), :id, :name,
+            { prompt: "Select a department" },
+            { class: "form-select", required: true } %>
+    </div>
+  </div>
 
-  <div class="mt-4">
-    <%= form.button :submit, class: "btn btn-primary" %>
+  <div class="d-flex flex-wrap gap-2 pt-3 border-top">
+    <%= form.submit student.persisted? ? "Save changes" : "Create student", class: "btn btn-primary" %>
+    <%= link_to "Cancel", student.persisted? ? student : students_path, class: "btn btn-outline-secondary" %>
   </div>
 <% end %>

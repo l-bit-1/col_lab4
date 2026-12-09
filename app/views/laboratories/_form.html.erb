@@ -1,11 +1,10 @@
-<%= simple_form_for(laboratory) do |form| %>
+<%= form_with model: laboratory do |form| %>
   <% if laboratory.errors.any? %>
     <div class="alert alert-danger">
-      <h5>
+      <h5 class="alert-heading h6 fw-bold mb-2">
         <%= pluralize(laboratory.errors.count, "error") %>
         prohibited this laboratory from being saved:
       </h5>
-
       <ul class="mb-0">
         <% laboratory.errors.each do |error| %>
           <li><%= error.full_message %></li>
@@ -15,28 +14,27 @@
   <% end %>
 
   <div class="mb-3">
-    <%= form.input :name,
-                   label: "Laboratory Name",
-                   input_html: { class: "form-control" } %>
+    <%= form.label :name, "Laboratory name", class: "form-label fw-semibold" %>
+    <%= form.text_field :name, class: "form-control", placeholder: "e.g. Computer Lab 1", required: true %>
   </div>
 
-  <div class="mb-3">
-    <%= form.input :location,
-                   label: "Location",
-                   input_html: { class: "form-control" } %>
+  <div class="row g-3 mb-4">
+    <div class="col-md-6">
+      <%= form.label :location, "Location", class: "form-label fw-semibold" %>
+      <%= form.text_field :location, class: "form-control", placeholder: "e.g. Engineering Building, 2F" %>
+    </div>
+
+    <div class="col-md-6">
+      <%= form.label :department_id, "Department", class: "form-label fw-semibold" %>
+      <%= form.collection_select :department_id,
+            Department.order(:name), :id, :name,
+            { prompt: "Select a department" },
+            { class: "form-select", required: true } %>
+    </div>
   </div>
 
-  <div class="mb-3">
-    <%= form.input :department_id,
-                   label: "Department",
-                   collection: Department.order(:name),
-                   value_method: :id,
-                   label_method: :name,
-                   prompt: "Select a department",
-                   input_html: { class: "form-select" } %>
-  </div>
-
-  <div class="mt-4">
-    <%= form.button :submit, class: "btn btn-primary" %>
+  <div class="d-flex flex-wrap gap-2 pt-3 border-top">
+    <%= form.submit laboratory.persisted? ? "Save changes" : "Create laboratory", class: "btn btn-primary" %>
+    <%= link_to "Cancel", laboratory.persisted? ? laboratory : laboratories_path, class: "btn btn-outline-secondary" %>
   </div>
 <% end %>
