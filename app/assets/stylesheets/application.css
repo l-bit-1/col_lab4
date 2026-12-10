@@ -2095,3 +2095,9 @@ a.v-list-row:hover {
   color: var(--warn-text);
   border: 1px solid var(--gold-light);
 }
+
+/* Printable Attendance Sheet cells */
+.v-attendance-table .v-attendance-box {
+  border-left: 1px solid var(--border);
+  min-width: 68px;
+}

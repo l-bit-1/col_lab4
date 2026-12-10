@@ -20,16 +20,21 @@ Rails.application.routes.draw do
 
   resources :activity_logs, only: [ :index ]
 
+  get "schedules", to: "schedules#index", as: :schedules
+
   resources :laboratories
   resources :classlists do
     member do
       patch :update_grade
+      patch :transfer
     end
   end
   resources :sections do
     member do
       post :bulk_enroll
+      patch :batch_grades
       get :export
+      get :attendance
     end
   end
   resources :subjects

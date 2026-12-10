@@ -80,6 +80,9 @@
               <li class="nav-item"><%= sidebar_link(student? ? "My Profile" : "Students", students_path, "students", "bi-people") %></li>
               <li class="nav-item"><%= sidebar_link "Class Lists", classlists_path, "classlists", "bi-list-check" %></li>
               <li class="nav-item"><%= sidebar_link "Laboratories", laboratories_path, "laboratories", "bi-pc-display" %></li>
+              <% unless student? %>
+                <li class="nav-item"><%= sidebar_link "Schedules", schedules_path, "schedules", "bi-calendar3-week" %></li>
+              <% end %>
               <% if admin? %>
                 <li class="side-divider" role="separator"><span>Admin</span></li>
                 <li class="nav-item"><%= sidebar_link "Reports", reports_path, "reports", "bi-bar-chart-line" %></li>

@@ -1,6 +1,6 @@
 class ClasslistsController < ApplicationController
   before_action :require_staff_or_admin!, except: %i[index show]
-  before_action :set_classlist, only: %i[show edit update destroy update_grade]
+  before_action :set_classlist, only: %i[show edit update destroy update_grade transfer]
 
   add_breadcrumb "Home", :root_path
   add_breadcrumb "Classlists", :classlists_path
@@ -94,6 +94,34 @@ class ClasslistsController < ApplicationController
                   status: :see_other
     else
       redirect_to student || section || @classlist,
+                  alert: @classlist.errors.full_messages.to_sentence,
+                  status: :see_other
+    end
+  end
+
+  # PATCH /classlists/1/transfer
+  def transfer
+    from_section = Section.find_by(id: params[:from_section]) || @classlist.section
+    target_section = Section.find_by(id: params[:target_section_id])
+
+    unless target_section
+      redirect_to from_section, alert: "Choose a destination section to transfer to.", status: :see_other
+      return
+    end
+
+    old_name = @classlist.section&.name
+    if @classlist.update(section: target_section)
+      ActivityLog.record!(
+        user: current_user,
+        action: "transferred",
+        summary: "Transferred #{@classlist.student&.name} from #{old_name} to #{target_section.display_name}",
+        target: @classlist
+      )
+      redirect_to from_section,
+                  notice: "Transferred #{@classlist.student&.name} to #{target_section.name}.",
+                  status: :see_other
+    else
+      redirect_to from_section,
                   alert: @classlist.errors.full_messages.to_sentence,
                   status: :see_other
     end

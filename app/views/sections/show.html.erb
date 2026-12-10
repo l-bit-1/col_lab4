@@ -31,6 +31,10 @@
         <span>Back</span>
       <% end %>
       <% if admin? || staff? %>
+        <%= link_to attendance_section_path(@section), class: "v-btn-secondary" do %>
+          <i class="bi bi-printer" aria-hidden="true"></i>
+          <span>Attendance sheet</span>
+        <% end %>
         <%= link_to export_section_path(@section, format: :csv), class: "v-btn-secondary" do %>
           <i class="bi bi-download" aria-hidden="true"></i>
           <span>Export CSV</span>
@@ -79,8 +83,19 @@
 <% unless current_user.student? %>
   <section class="v-section">
     <div class="v-section-head">
-      <h2>Enrolled students</h2>
-      <span class="v-count"><%= pluralize(@enrollments.size, "student") %> · <%= pluralize(@section.seats_remaining, "seat") %> left</span>
+      <div>
+        <h2>Enrolled students</h2>
+        <span class="v-count"><%= pluralize(@enrollments.size, "student") %> · <%= pluralize(@section.seats_remaining, "seat") %> left</span>
+      </div>
+
+      <% if @enrollments.any? %>
+        <%= form_with url: batch_grades_section_path(@section), method: :patch, id: "batch-grades-form", class: "d-inline" do %>
+          <button type="submit" class="v-btn-primary" style="height: 40px; padding: 0 16px; font-size: 14px;">
+            <i class="bi bi-check2-all" aria-hidden="true"></i>
+            <span>Save all grades</span>
+          </button>
+        <% end %>
+      <% end %>
     </div>
 
     <div class="v-card--static">
@@ -93,6 +108,9 @@
                 <th>Program</th>
                 <th>Year level</th>
                 <th>Grade</th>
+                <% if @sibling_sections.present? %>
+                  <th>Transfer section</th>
+                <% end %>
                 <th class="text-end">Actions</th>
               </tr>
             </thead>
@@ -109,19 +127,30 @@
                   <td><%= classlist.student.program %></td>
                   <td><span class="v-chip">Year <%= classlist.student.year_level %></span></td>
                   <td>
-                    <%= form_with url: update_grade_classlist_path(classlist, from_section: @section.id),
-                                  method: :patch,
-                                  class: "d-inline-flex align-items-center gap-1" do %>
-                      <%= select_tag :grade,
-                            options_for_select(Classlist::GRADE_OPTIONS, classlist.grade),
-                            include_blank: "—",
-                            class: "form-select v-grade-select",
-                            aria: { label: "Grade for #{classlist.student.name}" } %>
-                      <button type="submit" class="v-icon-btn" title="Save grade" aria-label="Save grade">
-                        <i class="bi bi-check-lg" aria-hidden="true"></i>
-                      </button>
-                    <% end %>
+                    <%= select_tag "grades[#{classlist.id}]",
+                          options_for_select(Classlist::GRADE_OPTIONS, classlist.grade),
+                          include_blank: "—",
+                          form: "batch-grades-form",
+                          class: "form-select v-grade-select",
+                          aria: { label: "Grade for #{classlist.student.name}" } %>
                   </td>
+                  <% if @sibling_sections.present? %>
+                    <td>
+                      <%= form_with url: transfer_classlist_path(classlist, from_section: @section.id),
+                                    method: :patch,
+                                    class: "d-inline-flex align-items-center gap-1" do %>
+                        <%= select_tag :target_section_id,
+                              options_for_select(@sibling_sections.map { |s| [ "#{s.name} (#{s.enrolled_count}/#{s.capacity})", s.id ] }),
+                              prompt: "Move to…",
+                              class: "form-select v-grade-select",
+                              style: "width: 148px;",
+                              aria: { label: "Transfer #{classlist.student.name} to section" } %>
+                        <button type="submit" class="v-icon-btn" title="Transfer student" aria-label="Transfer student">
+                          <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
+                        </button>
+                      <% end %>
+                    </td>
+                  <% end %>
                   <td class="text-end">
                     <%= button_to "Remove", classlist_path(classlist, from_section: @section.id),
                           method: :delete,

@@ -1,7 +1,7 @@
 class SectionsController < ApplicationController
-  before_action :require_admin!, except: %i[index show bulk_enroll export]
-  before_action :require_staff_or_admin!, only: %i[bulk_enroll export]
-  before_action :set_section, only: %i[show edit update destroy bulk_enroll export]
+  before_action :require_admin!, except: %i[index show bulk_enroll batch_grades export attendance]
+  before_action :require_staff_or_admin!, only: %i[bulk_enroll batch_grades export attendance]
+  before_action :set_section, only: %i[show edit update destroy bulk_enroll batch_grades export attendance]
 
   add_breadcrumb "Home", :root_path
   add_breadcrumb "Sections", :sections_path
@@ -23,6 +23,56 @@ class SectionsController < ApplicationController
 
     unless current_user.student?
       @available_students = Student.includes(:department).where.not(id: @section.student_ids).order(:name)
+      @sibling_sections = Section.where(subject_id: @section.subject_id).where.not(id: @section.id).order(:name)
+    end
+  end
+
+  # GET /sections/1/attendance
+  def attendance
+    add_breadcrumb @section.name, section_path(@section)
+    add_breadcrumb "Attendance Sheet", attendance_section_path(@section)
+    @enrollments = @section.classlists.includes(:student).joins(:student).order("students.name")
+  end
+
+  # PATCH /sections/1/batch_grades
+  def batch_grades
+    grades_param = params[:grades]
+    if grades_param.blank?
+      redirect_to @section, alert: "No grades were submitted.", status: :see_other
+      return
+    end
+
+    updated_count = 0
+    errors = []
+
+    @section.classlists.includes(:student).each do |cl|
+      next unless grades_param.key?(cl.id.to_s)
+
+      new_grade = grades_param[cl.id.to_s].to_s.strip.presence
+      next if cl.grade == new_grade
+
+      if cl.update(grade: new_grade)
+        updated_count += 1
+      else
+        errors << "#{cl.student&.name}: #{cl.errors.full_messages.to_sentence}"
+      end
+    end
+
+    if updated_count > 0
+      ActivityLog.record!(
+        user: current_user,
+        action: "graded",
+        summary: "Saved #{updated_count} #{'grade'.pluralize(updated_count)} in #{@section.display_name}",
+        target: @section
+      )
+    end
+
+    if errors.any?
+      redirect_to @section, alert: "Saved #{updated_count}. Errors: #{errors.first(2).join(' | ')}", status: :see_other
+    elsif updated_count > 0
+      redirect_to @section, notice: "Saved #{updated_count} #{'grade'.pluralize(updated_count)} for #{@section.name}.", status: :see_other
+    else
+      redirect_to @section, notice: "No grade changes to save.", status: :see_other
     end
   end
 

@@ -28,6 +28,17 @@ class HomeController < ApplicationController
       ]
       @teachers = Teacher.includes(:department).order(:name).limit(12)
       @recent_activity = admin? ? ActivityLog.recent(6) : ActivityLog.none
+
+      if staff?
+        @unenrolled_count = Student.where(subjects_count: 0).count
+        @unenrolled_students = Student.includes(:department).where(subjects_count: 0).order(:name).limit(6)
+        @crowded_sections = Section.includes(:subject, :laboratory)
+                                   .select { |s| s.occupancy_percent >= 80 }
+                                   .sort_by { |s| -s.occupancy_percent }
+                                   .first(6)
+        @pending_grades_count = Classlist.where(grade: [ nil, "" ]).count
+        @my_recent_activity = ActivityLog.where(user_id: current_user.id).order(created_at: :desc).limit(8)
+      end
     end
   end
 

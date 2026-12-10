@@ -1,0 +1,120 @@
+<% content_for :title, "Schedules" %>
+<% filtered = @room_filter.present? || @lab_filter.present? || @department_filter.present? %>
+
+<section class="v-hero">
+  <%= render "shared/hero_curves" %>
+  <div>
+    <div class="v-eyebrow">Campus timetable</div>
+    <h1>Room &amp; Lab <span>Schedules</span></h1>
+    <p class="v-hero__sub">See which classrooms and laboratories are occupied across the week.</p>
+  </div>
+
+  <div class="v-hero-stats" aria-label="Schedule overview">
+    <div class="v-hero-stat">
+      <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-collection"></i></span>
+      <div>
+        <b><%= @sections.size %></b>
+        <span><%= filtered ? "Matching sections" : "Scheduled sections" %></span>
+      </div>
+    </div>
+    <div class="v-hero-stat">
+      <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-door-open"></i></span>
+      <div>
+        <b><%= @rooms_in_use %></b>
+        <span>Rooms in use</span>
+      </div>
+    </div>
+    <div class="v-hero-stat">
+      <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-pc-display"></i></span>
+      <div>
+        <b><%= @labs_in_use %></b>
+        <span>Labs in use</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="v-section">
+  <div class="v-card--static mb-3">
+    <div class="v-panel-body py-3">
+      <%= form_with url: schedules_path, method: :get, class: "row g-2 align-items-end" do %>
+        <div class="col-md-3">
+          <label class="form-label mb-1" for="room">Room</label>
+          <%= select_tag :room,
+                options_for_select(@rooms, @room_filter),
+                include_blank: "All rooms",
+                class: "form-select" %>
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label mb-1" for="laboratory_id">Laboratory</label>
+          <%= select_tag :laboratory_id,
+                options_from_collection_for_select(@laboratories, :id, :name, @lab_filter),
+                include_blank: "All laboratories",
+                class: "form-select" %>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label mb-1" for="department_id">Department</label>
+          <%= select_tag :department_id,
+                options_from_collection_for_select(@departments, :id, :name, @department_filter),
+                include_blank: "All departments",
+                class: "form-select" %>
+        </div>
+
+        <div class="col-md-2 d-flex gap-2">
+          <button type="submit" class="v-btn-primary flex-grow-1" style="height: 46px; padding: 0 14px;">Filter</button>
+          <% if filtered %>
+            <%= link_to schedules_path, class: "v-btn-secondary", style: "height: 46px; padding: 0 12px;", title: "Reset filters", aria: { label: "Reset filters" } do %>
+              <i class="bi bi-x-lg" aria-hidden="true"></i>
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <%= render "shared/timetable", sections: @sections, title: "Master weekly timetable" %>
+</section>
+
+<section class="v-section">
+  <div class="v-section-head">
+    <h2>Room &amp; laboratory bookings</h2>
+    <span class="v-count"><%= pluralize(@bookings_by_location.size, "location") %></span>
+  </div>
+
+  <div class="v-card--static">
+    <% if @bookings_by_location.any? %>
+      <div class="table-responsive">
+        <table class="v-table">
+          <thead>
+            <tr>
+              <th>Room / Laboratory</th>
+              <th class="num-col">Classes</th>
+              <th>Booked timeslots</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @bookings_by_location.each do |location, secs| %>
+              <tr>
+                <td class="fw-semibold"><%= location %></td>
+                <td class="num-col"><%= secs.size %></td>
+                <td>
+                  <div class="d-flex flex-wrap gap-2">
+                    <% secs.each do |sec| %>
+                      <%= link_to section_path(sec), class: "v-pill", style: "min-height: 32px; font-size: 13px; padding: 0 12px;" do %>
+                        <span><%= sec.name %> · <%= sec.timeslot.presence || "TBA" %></span>
+                      <% end %>
+                    <% end %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <div class="v-panel-body" style="color: var(--muted)">No room or lab bookings match these filters.</div>
+    <% end %>
+  </div>
+</section>
