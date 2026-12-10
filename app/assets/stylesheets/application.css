@@ -64,7 +64,8 @@ body {
 }
 
 ::view-transition-group(app-sidebar),
-::view-transition-group(campus-bg) {
+::view-transition-group(campus-bg),
+::view-transition-group(page-stage) {
   animation: none;
 }
 
@@ -91,27 +92,30 @@ body {
   height: 100%;
   object-fit: none;
   object-position: top left;
+  mix-blend-mode: normal;
 }
 
 ::view-transition-old(hero-card) {
-  animation: vt-fade-out 0.14s ease-out both;
+  animation: vt-fade-out 0.09s ease-out both;
 }
 
 ::view-transition-new(hero-card) {
-  animation: vt-fade-in 0.2s ease-out 0.04s both;
+  animation: vt-fade-in 0.18s ease-out 0.08s both;
 }
 
-::view-transition-group(page-stage) {
-  animation-duration: 0.26s;
-  animation-timing-function: cubic-bezier(0.2, 0.9, 0.2, 1);
+::view-transition-old(page-stage),
+::view-transition-new(page-stage) {
+  object-fit: none;
+  object-position: top left;
+  mix-blend-mode: normal;
 }
 
 ::view-transition-old(page-stage) {
-  animation: vt-move-out 0.14s ease-in both;
+  animation: vt-move-out 0.1s ease-in both;
 }
 
 ::view-transition-new(page-stage) {
-  animation: vt-move-in 0.26s cubic-bezier(0.2, 0.9, 0.2, 1) both;
+  animation: vt-move-in 0.22s cubic-bezier(0.2, 0.9, 0.2, 1) 0.09s both;
 }
 
 @keyframes vt-fade-out {
