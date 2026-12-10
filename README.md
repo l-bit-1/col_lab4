@@ -4,14 +4,68 @@ Academic Management System built with Ruby on Rails 8 and MySQL (Docker Compose)
 
 ### Requirements
 * **Docker** and **Docker Compose** (Docker Desktop on Windows/macOS, or Docker Engine + Compose plugin on Linux)
-* **Git** (to clone the repository)
+* **Git** (to clone the repository — or download the ZIP from GitHub)
 * **Available ports:** `3001` (web app) and `3307` (MySQL container)
 * **Internet access:** Required on first `docker compose build`, and in the browser for Google Fonts (`Space Grotesk`), Bootstrap CDN, and the Naga City weather widget
 * *(Everything else — Ruby `4.0.1`, Rails `8.1`, Bundler, Node.js, and MySQL `8.0` — runs inside the Docker containers automatically.)*
 
+### Installing Docker
+
+#### Windows (10 / 11)
+1. **Enable WSL 2** (if not already installed) — open PowerShell as Administrator and run:
+   ```powershell
+   wsl --install
+   ```
+   Restart your computer if prompted.
+2. **Install Docker Desktop** — download from [docker.com/products/docker-desktop](https://www.docker.com/products/docker-desktop/) (or run `winget install Docker.DockerDesktop` in PowerShell). Keep **Use WSL 2 instead of Hyper-V** enabled during setup and restart if prompted.
+3. **Start Docker Desktop** and wait until the bottom status bar shows **Engine running** (keep it running while using the app).
+4. **Verify** in PowerShell or Command Prompt:
+   ```powershell
+   docker --version
+   docker compose version
+   ```
+5. *(Optional)* Install Git from [git-scm.com/download/win](https://git-scm.com/download/win) (or `winget install Git.Git`) if you plan to clone with `git clone`.
+
+#### Linux (Ubuntu)
+Install Docker Engine and the Docker Compose v2 plugin from Docker's official `apt` repository:
+
+```bash
+# 1. Install prerequisites and add Docker's official GPG key
+sudo apt-get update
+sudo apt-get install -y ca-certificates curl git
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+
+# 2. Add the Docker apt repository
+echo \
+  "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu \
+  $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}") stable" | \
+  sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+
+# 3. Install Docker Engine and the Compose plugin
+sudo apt-get update
+sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+sudo systemctl enable --now docker
+
+# 4. Allow running docker without sudo (apply in current shell or log out/in)
+sudo usermod -aG docker "$USER"
+newgrp docker
+
+# 5. Verify installation
+docker --version
+docker compose version
+```
+
 ### How to Run
 
-Clone the repository and enter the project directory first, then run:
+Clone the repository and enter the project directory first:
+```bash
+git clone https://github.com/l-bit-1/col_lab4.git
+cd col_lab4
+```
+
+Then run:
 
 BEFORE EVERYTHING, RUN `docker compose down` (to clear any previous containers using the ports in `docker-compose.yml` and avoid build conflicts)
 
