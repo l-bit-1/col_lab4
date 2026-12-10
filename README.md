@@ -1,38 +1,37 @@
-# README
+# myADNU Larper (`col_lab4`)
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+Academic Management System built with Ruby on Rails 8 and MySQL (Docker Compose).
 
-BEFORE EVERYTHING, RUN "docker compose down" (to use the port in our "docker-compose.yml" and to avoid conflicts in building the application)
+### Requirements
+* **Docker** and **Docker Compose** (Docker Desktop on Windows/macOS, or Docker Engine + Compose plugin on Linux)
+* **Git** (to clone the repository)
+* **Available ports:** `3001` (web app) and `3307` (MySQL container)
+* **Internet access:** Required on first `docker compose build`, and in the browser for Google Fonts (`Space Grotesk`), Bootstrap CDN, and the Naga City weather widget
+* *(Everything else — Ruby `4.0.1`, Rails `8.1`, Bundler, Node.js, and MySQL `8.0` — runs inside the Docker containers automatically.)*
 
-FIRST, run "docker compose build" (only needed on first setup or when Gemfile/Dockerfile changes)
-SECOND, run "docker compose run --rm web rails db:migrate" (applies migrations and automatically creates default admin, staff, and student accounts without needing seeds.rb)
-THIRD (optional), run "docker compose run --rm web rails db:seed" (only needed if you want to populate sample departments, teachers, subjects, sections, and 40 students)
-FOURTH, run "docker compose up"
+### How to Run
+
+BEFORE EVERYTHING, RUN `docker compose down` (to use the port in our `docker-compose.yml` and to avoid conflicts in building the application)
+
+FIRST, run `docker compose build` (only needed on first setup or when `Gemfile`/`Dockerfile` changes)
+
+SECOND, start the database first so MySQL finishes initializing: `docker compose up -d db` (wait a few seconds on a fresh machine)
+
+THIRD, run `docker compose run --rm web bin/rails db:migrate` (applies migrations and automatically creates default admin, staff, and student accounts without needing `seeds.rb`)
+
+FOURTH (optional), run `docker compose run --rm web bin/rails db:seed` (only needed if you want to populate sample departments, teachers, subjects, sections, and 40 students)
+
+FIFTH, run `docker compose up` and open **`http://localhost:3001`** in your browser.
+
+*(If the containers are already running via `docker compose up -d`, you can apply new migrations anytime with `docker compose exec web bin/rails db:migrate`.)*
 
 ### Default Accounts (available automatically without running `db:seed`)
 * **Admin:** `admin@myadnu.local` / `Admin12345!`
 * **Staff:** `staff@myadnu.local` / `Staff12345!`
 * **Student:** `student@myadnu.local` / `Student12345!`
-* Any student created via the UI or seeded automatically receives `<initials><lastname>@myadnu.local` / `Student12345!`.
+* Any student created via the UI, seeded, or imported via CSV automatically receives `<initials><lastname>@myadnu.local` / `Student12345!`.
 
-Things you may want to cover:
-
-* Ruby version
-
-* System dependencies
-
-* Configuration
-
-* Database creation
-
-* Database initialization
-
-* How to run the test suite
-
-* Services (job queues, cache servers, search engines, etc.)
-
-* Deployment instructions
-
-* ...
-# col_lab4
+### Role Overview
+* **Admin:** Full access to Departments, Teachers (including salary), Subjects, Sections (capacity & lab assignment), Students (including tuition & CSV import/export), Class Lists, Grades, Reports & Analytics, User Management, and Audit Activity Logs.
+* **Staff:** Operations dashboard, Student/Section enrollment & bulk enrollment, section transfers, batch grade entry, printable Attendance Sheets, Campus Room & Lab Schedules, and non-financial exports (tuition fees and teacher salaries are hidden).
+* **Student:** Scoped Student Portal with Today's Classes, Weekly Timetable, `.ics` Calendar Export, My Instructors, Itemized Tuition Breakdown, Grades & GPA standing, Printable COR & Grade Report, and self-service Password Change.
