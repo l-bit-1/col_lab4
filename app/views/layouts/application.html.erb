@@ -109,6 +109,12 @@
       </aside>
 
       <main class="app-main">
+        <div class="campus-backdrop <%= 'campus-backdrop--home' if current_page?(root_path) %>" aria-hidden="true">
+          <div class="campus-backdrop__image"
+               style="background-image: url('<%= asset_path("ateneo_de_naga.jpg") %>')"></div>
+          <div class="campus-backdrop__fade"></div>
+        </div>
+
         <header class="topbar">
           <button class="sidebar-toggle-btn d-none d-md-flex"
                   type="button"
@@ -133,7 +139,9 @@
           <span class="role-chip"><%= current_user.role.capitalize %></span>
         </header>
 
-        <%= yield %>
+        <div class="v-page-stage">
+          <%= yield %>
+        </div>
       </main>
     </div>
   <% else %>

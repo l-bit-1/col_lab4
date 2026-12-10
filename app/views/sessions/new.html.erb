@@ -1,6 +1,12 @@
 <% content_for :title, "Login" %>
 
 <div class="v-login-page">
+  <div class="campus-backdrop" aria-hidden="true">
+    <div class="campus-backdrop__image"
+         style="background-image: url('<%= asset_path("ateneo_de_naga.jpg") %>')"></div>
+    <div class="campus-backdrop__fade"></div>
+  </div>
+
   <section class="v-login-shell">
     <%= render "shared/hero_curves" %>
 
@@ -53,10 +59,6 @@
 
         <%= form.submit "Sign in", class: "v-btn-primary w-100" %>
       <% end %>
-    </div>
-
-    <div class="v-login-photo">
-      <%= image_tag "ateneo_de_naga.jpg", alt: "Ateneo de Naga University campus" %>
     </div>
   </section>
 </div>
