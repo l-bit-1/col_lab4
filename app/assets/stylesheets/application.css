@@ -56,7 +56,7 @@ body {
 }
 
 /* ==========================================================================
-   Canva-style Match & Move View Transitions
+   Snappy Match & Move View Transitions
    ========================================================================== */
 
 ::view-transition {
@@ -64,57 +64,54 @@ body {
 }
 
 ::view-transition-group(app-sidebar),
-::view-transition-group(app-topbar),
-::view-transition-group(campus-bg),
-::view-transition-group(hero-card) {
-  animation-duration: 0.42s;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+::view-transition-group(campus-bg) {
+  animation: none;
 }
 
 ::view-transition-old(app-sidebar),
 ::view-transition-new(app-sidebar),
 ::view-transition-old(campus-bg),
-::view-transition-new(campus-bg) {
+::view-transition-new(campus-bg),
+::view-transition-old(root),
+::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
-  height: 100%;
 }
 
-::view-transition-old(app-topbar) {
-  animation: vt-fade-out 0.16s ease both;
-}
-
-::view-transition-new(app-topbar) {
-  animation: vt-fade-in 0.24s ease 0.06s both;
-}
-
-::view-transition-old(hero-card),
-::view-transition-new(hero-card) {
-  height: 100%;
-  width: 100%;
+::view-transition-group(hero-card) {
+  animation-duration: 0.26s;
+  animation-timing-function: cubic-bezier(0.2, 0.9, 0.2, 1);
   overflow: clip;
   border-radius: 22px;
 }
 
+::view-transition-old(hero-card),
+::view-transition-new(hero-card) {
+  width: 100%;
+  height: 100%;
+  object-fit: none;
+  object-position: top left;
+}
+
 ::view-transition-old(hero-card) {
-  animation: vt-fade-out 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: vt-fade-out 0.14s ease-out both;
 }
 
 ::view-transition-new(hero-card) {
-  animation: vt-fade-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+  animation: vt-fade-in 0.2s ease-out 0.04s both;
 }
 
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
+::view-transition-group(page-stage) {
+  animation-duration: 0.26s;
+  animation-timing-function: cubic-bezier(0.2, 0.9, 0.2, 1);
 }
 
 ::view-transition-old(page-stage) {
-  animation: vt-move-out 0.24s cubic-bezier(0.4, 0, 1, 1) both;
+  animation: vt-move-out 0.14s ease-in both;
 }
 
 ::view-transition-new(page-stage) {
-  animation: vt-move-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: vt-move-in 0.26s cubic-bezier(0.2, 0.9, 0.2, 1) both;
 }
 
 @keyframes vt-fade-out {
@@ -130,22 +127,22 @@ body {
 @keyframes vt-move-out {
   from {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
   to {
     opacity: 0;
-    transform: translateY(-14px) scale(0.99);
+    transform: translateY(-8px);
   }
 }
 
 @keyframes vt-move-in {
   from {
     opacity: 0;
-    transform: translateY(22px) scale(0.99);
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
@@ -487,15 +484,11 @@ body {
 .campus-backdrop {
   position: absolute;
   inset: 0 0 auto 0;
-  height: 440px;
+  height: 500px;
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
   view-transition-name: campus-bg;
-}
-
-.campus-backdrop--home {
-  height: 540px;
 }
 
 .campus-backdrop__image {
@@ -536,7 +529,6 @@ body {
   gap: 12px;
   min-height: 68px;
   padding: 12px 0;
-  view-transition-name: app-topbar;
 }
 
 .sidebar-toggle-btn {
@@ -635,10 +627,10 @@ body {
   grid-template-columns: 1fr;
   gap: 20px;
   max-width: 860px;
-  background: rgba(255, 255, 255, 0.66);
-  backdrop-filter: blur(14px) saturate(135%);
-  -webkit-backdrop-filter: blur(14px) saturate(135%);
-  border: 1px solid rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.8);
   border-radius: 22px;
   padding: 30px;
   box-shadow:

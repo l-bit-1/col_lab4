@@ -109,7 +109,7 @@
       </aside>
 
       <main class="app-main">
-        <div class="campus-backdrop <%= 'campus-backdrop--home' if current_page?(root_path) %>" aria-hidden="true">
+        <div id="campus-backdrop" class="campus-backdrop" data-turbo-permanent aria-hidden="true">
           <div class="campus-backdrop__image"
                style="background-image: url('<%= asset_path("ateneo_de_naga.jpg") %>')"></div>
           <div class="campus-backdrop__fade"></div>
