@@ -65,6 +65,7 @@ body {
 
 ::view-transition-group(app-sidebar),
 ::view-transition-group(campus-bg),
+::view-transition-group(app-topbar),
 ::view-transition-group(page-stage) {
   animation: none;
 }
@@ -72,6 +73,7 @@ body {
 /* Hide old snapshots for static/semi-transparent layers so alpha never doubles */
 ::view-transition-old(app-sidebar),
 ::view-transition-old(campus-bg),
+::view-transition-old(app-topbar),
 ::view-transition-old(root),
 ::view-transition-old(page-stage) {
   display: none;
@@ -79,6 +81,7 @@ body {
 
 ::view-transition-new(app-sidebar),
 ::view-transition-new(campus-bg),
+::view-transition-new(app-topbar),
 ::view-transition-new(root) {
   animation: none;
 }
@@ -502,6 +505,7 @@ body {
   gap: 12px;
   min-height: 68px;
   padding: 12px 0;
+  view-transition-name: app-topbar;
 }
 
 .sidebar-toggle-btn {
