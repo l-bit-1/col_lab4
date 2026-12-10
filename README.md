@@ -11,19 +11,21 @@ Academic Management System built with Ruby on Rails 8 and MySQL (Docker Compose)
 
 ### How to Run
 
-BEFORE EVERYTHING, RUN `docker compose down` (to use the port in our `docker-compose.yml` and to avoid conflicts in building the application)
+Clone the repository and enter the project directory first, then run:
+
+BEFORE EVERYTHING, RUN `docker compose down` (to clear any previous containers using the ports in `docker-compose.yml` and avoid build conflicts)
 
 FIRST, run `docker compose build` (only needed on first setup or when `Gemfile`/`Dockerfile` changes)
 
-SECOND, start the database first so MySQL finishes initializing: `docker compose up -d db` (wait a few seconds on a fresh machine)
+SECOND, start the database: `docker compose up -d db` (`web` automatically waits for MySQL to become healthy via the Compose healthcheck)
 
-THIRD, run `docker compose run --rm web bin/rails db:migrate` (applies migrations and automatically creates default admin, staff, and student accounts without needing `seeds.rb`)
+THIRD, run `docker compose run --rm web bundle exec rails db:migrate` (applies migrations and automatically creates default admin, staff, and student accounts without needing `seeds.rb`)
 
-FOURTH (optional), run `docker compose run --rm web bin/rails db:seed` (only needed if you want to populate sample departments, teachers, subjects, sections, and 40 students)
+FOURTH (optional), run `docker compose run --rm web bundle exec rails db:seed` (only needed if you want to populate sample departments, teachers, subjects, sections, and 40 students)
 
 FIFTH, run `docker compose up` and open **`http://localhost:3001`** in your browser.
 
-*(If the containers are already running via `docker compose up -d`, you can apply new migrations anytime with `docker compose exec web bin/rails db:migrate`.)*
+*(If the containers are already running via `docker compose up -d`, you can apply new migrations anytime with `docker compose exec web bundle exec rails db:migrate`.)*
 
 ### Default Accounts (available automatically without running `db:seed`)
 * **Admin:** `admin@myadnu.local` / `Admin12345!`
