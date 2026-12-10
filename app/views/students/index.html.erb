@@ -1,4 +1,5 @@
 <% content_for :title, "Students" %>
+<% active_filters = params[:q].present? && params[:q].values.any?(&:present?) %>
 
 <section class="v-hero">
   <%= render "shared/hero_curves" %>
@@ -22,14 +23,27 @@
            data-autocomplete-target="menu" hidden></div>
     </div>
 
-    <% if admin? %>
-      <div class="v-actions">
+    <div class="v-actions">
+      <% if admin? %>
         <%= link_to new_student_path, class: "v-btn-primary" do %>
           <i class="bi bi-plus-lg" aria-hidden="true"></i>
           <span>New student</span>
         <% end %>
-      </div>
-    <% end %>
+        <button type="button"
+                class="v-btn-secondary"
+                data-bs-toggle="collapse"
+                data-bs-target="#csv-import-panel"
+                aria-expanded="false"
+                aria-controls="csv-import-panel">
+          <i class="bi bi-upload" aria-hidden="true"></i>
+          <span>Import CSV</span>
+        </button>
+      <% end %>
+      <%= link_to export_students_path(params.permit(q: %i[department_id_eq year_level_eq program_eq]).to_h.merge(sort: @sort, format: :csv)), class: "v-btn-secondary" do %>
+        <i class="bi bi-download" aria-hidden="true"></i>
+        <span>Export CSV</span>
+      <% end %>
+    </div>
   </div>
 
   <div class="v-hero-stats" aria-label="At a glance">
@@ -37,7 +51,7 @@
       <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-people"></i></span>
       <div>
         <b><%= @pagy.count %></b>
-        <span>Total students</span>
+        <span><%= active_filters ? "Matching students" : "Total students" %></span>
       </div>
     </div>
     <div class="v-hero-stat">
@@ -50,17 +64,99 @@
     <div class="v-hero-stat">
       <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-journals"></i></span>
       <div>
-        <b><%= @pagy.pages %></b>
+        <b><%= [@pagy.pages, 1].max %></b>
         <span><%= @pagy.pages == 1 ? "Page" : "Pages" %></span>
       </div>
     </div>
   </div>
 </section>
 
+<% if admin? %>
+  <div class="collapse mt-3" id="csv-import-panel">
+    <div class="v-card--static">
+      <div class="v-panel-head">
+        <h3><i class="bi bi-filetype-csv me-2" aria-hidden="true"></i>Bulk import students from CSV</h3>
+        <span class="v-count">Auto-generates @myadnu.local logins</span>
+      </div>
+      <div class="v-panel-body">
+        <p class="small mb-3" style="color: var(--muted)">
+          CSV headers supported: <code>first_name, middle_name, last_name</code> (or <code>name</code>), <code>program</code>, <code>year_level</code>, <code>department</code>.
+        </p>
+        <%= form_with url: import_students_path, method: :post, multipart: true, class: "row g-3 align-items-end" do |form| %>
+          <div class="col-md-5">
+            <%= form.label :file, "CSV file", class: "form-label" %>
+            <%= form.file_field :file, accept: ".csv,text/csv", class: "form-control", required: true %>
+          </div>
+          <div class="col-md-4">
+            <%= form.label :default_department_id, "Fallback department", class: "form-label" %>
+            <%= form.collection_select :default_department_id, @departments, :id, :name,
+                  { prompt: "Optional fallback" },
+                  { class: "form-select" } %>
+          </div>
+          <div class="col-md-3">
+            <%= form.submit "Import students", class: "v-btn-primary w-100" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+<% end %>
+
 <section class="v-section">
+  <div class="v-card--static mb-3">
+    <div class="v-panel-body py-3">
+      <%= form_with url: students_path, method: :get, class: "row g-2 align-items-end" do %>
+        <div class="col-md-3">
+          <label class="form-label mb-1" for="q_department_id_eq">Department</label>
+          <%= select_tag "q[department_id_eq]",
+                options_from_collection_for_select(@departments, :id, :name, params.dig(:q, :department_id_eq)),
+                include_blank: "All departments",
+                class: "form-select" %>
+        </div>
+
+        <div class="col-md-2">
+          <label class="form-label mb-1" for="q_year_level_eq">Year level</label>
+          <%= select_tag "q[year_level_eq]",
+                options_for_select((1..4).map { |y| [ "Year #{y}", y ] }, params.dig(:q, :year_level_eq)),
+                include_blank: "All years",
+                class: "form-select" %>
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label mb-1" for="q_program_eq">Program</label>
+          <%= select_tag "q[program_eq]",
+                options_for_select(@programs, params.dig(:q, :program_eq)),
+                include_blank: "All programs",
+                class: "form-select" %>
+        </div>
+
+        <div class="col-md-2">
+          <label class="form-label mb-1" for="sort">Sort by</label>
+          <% sort_options = [
+               [ "Name (A–Z)", "name_asc" ],
+               [ "Name (Z–A)", "name_desc" ],
+               [ "Year level", "year_asc" ],
+               [ "Most units", "units_desc" ]
+             ] %>
+          <% sort_options << [ "Highest tuition", "tuition_desc" ] if admin? %>
+          <%= select_tag :sort, options_for_select(sort_options, @sort), class: "form-select" %>
+        </div>
+
+        <div class="col-md-2 d-flex gap-2">
+          <button type="submit" class="v-btn-primary flex-grow-1" style="height: 46px; padding: 0 14px;">Apply</button>
+          <% if active_filters || @sort != "name_asc" %>
+            <%= link_to students_path, class: "v-btn-secondary", style: "height: 46px; padding: 0 12px;", title: "Reset filters", aria: { label: "Reset filters" } do %>
+              <i class="bi bi-x-lg" aria-hidden="true"></i>
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
   <div class="v-section-head">
     <h2>Student directory</h2>
-    <span class="v-count">Page <%= @pagy.page %> of <%= @pagy.pages %></span>
+    <span class="v-count">Page <%= @pagy.page %> of <%= [@pagy.pages, 1].max %></span>
   </div>
 
   <% if @students.any? %>
@@ -92,8 +188,13 @@
                 <td>
                   <div class="d-flex align-items-center gap-3">
                     <span class="v-avatar" aria-hidden="true"><%= initials_for(student.name) %></span>
-                    <%= link_to student.name, student_path(student),
-                          class: "fw-semibold text-decoration-none", style: "color: var(--ink)" %>
+                    <div>
+                      <%= link_to student.name, student_path(student),
+                            class: "fw-semibold text-decoration-none", style: "color: var(--ink)" %>
+                      <% if student.user.present? %>
+                        <div class="small" style="color: var(--muted)"><%= student.user.email %></div>
+                      <% end %>
+                    </div>
                   </div>
                 </td>
                 <td><span class="v-chip">Year <%= student.year_level %></span></td>
@@ -135,8 +236,10 @@
   <% else %>
     <div class="v-empty">
       <i class="bi bi-people" aria-hidden="true"></i>
-      <p>No students have been added yet.</p>
-      <% if admin? %>
+      <p><%= active_filters ? "No students match your selected filters." : "No students have been added yet." %></p>
+      <% if active_filters %>
+        <%= link_to "Clear filters", students_path, class: "v-btn-secondary" %>
+      <% elsif admin? %>
         <%= link_to new_student_path, class: "v-btn-primary" do %>
           <i class="bi bi-plus-lg" aria-hidden="true"></i>
           <span>New student</span>

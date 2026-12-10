@@ -1,0 +1,57 @@
+<% content_for :title, "New user" %>
+
+<%= render "shared/page_header",
+      eyebrow: "User Accounts",
+      title: "New user account",
+      subtitle: "Create a new administrator or staff portal account.",
+      back_path: users_path,
+      back_label: "Back to users" %>
+
+<section class="v-section">
+  <div class="v-form-card">
+    <%= form_with model: @user do |form| %>
+      <% if @user.errors.any? %>
+        <div class="v-alert-error" role="alert">
+          <h2><%= pluralize(@user.errors.count, "error") %> prevented this account from being created:</h2>
+          <ul>
+            <% @user.errors.each do |error| %>
+              <li><%= error.full_message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-7">
+          <%= form.label :email, "Email", class: "form-label" %>
+          <%= form.email_field :email, class: "form-control", placeholder: "staff@myadnu.local", required: true %>
+        </div>
+
+        <div class="col-md-5">
+          <%= form.label :role, "Role", class: "form-label" %>
+          <%= form.select :role,
+                [ [ "Staff", "staff" ], [ "Admin", "admin" ], [ "Student", "student" ] ],
+                {},
+                { class: "form-select" } %>
+        </div>
+      </div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <%= form.label :password, "Password", class: "form-label" %>
+          <%= form.password_field :password, class: "form-control", required: true, minlength: 6 %>
+        </div>
+
+        <div class="col-md-6">
+          <%= form.label :password_confirmation, "Confirm password", class: "form-label" %>
+          <%= form.password_field :password_confirmation, class: "form-control", required: true, minlength: 6 %>
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2 pt-3" style="border-top: 1px solid var(--border)">
+        <%= form.submit "Create account", class: "v-btn-primary" %>
+        <%= link_to "Cancel", users_path, class: "v-btn-secondary" %>
+      </div>
+    <% end %>
+  </div>
+</section>

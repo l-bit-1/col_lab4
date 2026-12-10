@@ -1,0 +1,136 @@
+<% content_for :title, "COR · #{@student.name}" %>
+
+<section class="v-hero v-hero--compact no-print">
+  <%= render "shared/hero_curves" %>
+  <div class="v-hero__head-row">
+    <div>
+      <div class="v-eyebrow">Official study load</div>
+      <h1>Certificate of <span>Registration</span></h1>
+      <p class="v-hero__sub">Printable enrollment record for <%= @student.name %>.</p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+      <%= link_to student_path(@student), class: "v-btn-secondary" do %>
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+        <span>Back to profile</span>
+      <% end %>
+      <button type="button" class="v-btn-primary" onclick="window.print()">
+        <i class="bi bi-printer" aria-hidden="true"></i>
+        <span>Print COR</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<section class="v-section">
+  <article class="v-cor-sheet v-card--static">
+    <header class="v-cor-header">
+      <div class="d-flex align-items-center gap-3">
+        <div class="side-seal" style="width: 60px; height: 60px;">
+          <%= image_tag "/adnulogo.png", alt: "Ateneo de Naga University Seal" %>
+        </div>
+        <div>
+          <div class="v-eyebrow">Ateneo de Naga University</div>
+          <h2 class="mb-0" style="font-size: 24px; font-weight: 700; letter-spacing: -0.02em;">Certificate of Registration</h2>
+          <div class="small" style="color: var(--muted)">Office of the University Registrar · Generated <%= Date.current.strftime("%B %d, %Y") %></div>
+        </div>
+      </div>
+      <span class="v-chip v-chip--gold">Official Study Load</span>
+    </header>
+
+    <div class="v-cor-meta">
+      <dl class="v-kv-grid v-kv mb-0">
+        <div>
+          <dt>Student name</dt>
+          <dd><%= @student.name %></dd>
+        </div>
+        <div>
+          <dt>Program</dt>
+          <dd><%= @student.program.presence || "—" %></dd>
+        </div>
+        <div>
+          <dt>Year level</dt>
+          <dd>Year <%= @student.year_level %></dd>
+        </div>
+        <div>
+          <dt>Department</dt>
+          <dd><%= @student.department&.name || "—" %></dd>
+        </div>
+        <% if @student.user.present? %>
+          <div>
+            <dt>University email</dt>
+            <dd><%= @student.user.email %></dd>
+          </div>
+        <% end %>
+        <div>
+          <dt>Total load</dt>
+          <dd><%= pluralize(@student.subjects_count, "subject") %> · <%= pluralize(@student.number_of_units, "unit") %></dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="table-responsive">
+      <table class="v-table">
+        <thead>
+          <tr>
+            <th>Subject</th>
+            <th>Section</th>
+            <th>Schedule</th>
+            <th>Room / Lab</th>
+            <th>Instructor</th>
+            <th class="num-col">Units</th>
+            <% if admin? || student? %>
+              <th class="num-col">Assessment</th>
+            <% end %>
+          </tr>
+        </thead>
+        <tbody>
+          <% if @enrollments.any? %>
+            <% @enrollments.each do |cl| %>
+              <% sec = cl.section %>
+              <% subj = sec.subject %>
+              <% fee = subj.number_of_units.to_i * subj.per_unit_rate.to_f %>
+              <tr>
+                <td class="fw-semibold"><%= subj.name %></td>
+                <td><%= sec.name %></td>
+                <td><%= sec.timeslot.presence || "TBA" %></td>
+                <td><%= sec.effective_location || "TBA" %></td>
+                <td><%= subj.teacher&.name || "TBA" %></td>
+                <td class="num-col"><%= subj.number_of_units %></td>
+                <% if admin? || student? %>
+                  <td class="num-col"><%= number_to_currency(fee, unit: "₱") %></td>
+                <% end %>
+              </tr>
+            <% end %>
+          <% else %>
+            <tr>
+              <td colspan="<%= (admin? || student?) ? 7 : 6 %>" style="color: var(--muted)">No enrolled subjects on record.</td>
+            </tr>
+          <% end %>
+        </tbody>
+        <tfoot>
+          <tr style="background: var(--fill-panel); font-weight: 700;">
+            <td colspan="5" style="padding: 14px 18px;">Total Enrolled Load</td>
+            <td class="num-col" style="padding: 14px 18px;"><%= @student.number_of_units %></td>
+            <% if admin? || student? %>
+              <td class="num-col" style="padding: 14px 18px;"><%= number_to_currency(@student.tuition_fee, unit: "₱") %></td>
+            <% end %>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <footer class="v-cor-footer">
+      <div class="v-cor-sig">
+        <div class="v-cor-sig__line"></div>
+        <div class="fw-semibold"><%= @student.name %></div>
+        <div class="small" style="color: var(--muted)">Student Signature</div>
+      </div>
+      <div class="v-cor-sig">
+        <div class="v-cor-sig__line"></div>
+        <div class="fw-semibold">University Registrar</div>
+        <div class="small" style="color: var(--muted)">Validated by myADNU Larper</div>
+      </div>
+    </footer>
+  </article>
+</section>

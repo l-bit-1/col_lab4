@@ -28,7 +28,7 @@
     </div>
   </div>
 
-  <div class="row g-3 mb-4">
+  <div class="row g-3 mb-3">
     <div class="col-md-6">
       <%= form.label :room, "Room", class: "form-label" %>
       <%= form.text_field :room, class: "form-control", placeholder: "e.g. Room 101" %>
@@ -37,6 +37,22 @@
     <div class="col-md-6">
       <%= form.label :timeslot, "Timeslot", class: "form-label" %>
       <%= form.text_field :timeslot, class: "form-control", placeholder: "e.g. MWF 9:00-10:00" %>
+      <div class="form-text">Supports formats like MWF 9:00-10:00 or TTh 1:00-2:30 for conflict detection &amp; timetables.</div>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-7">
+      <%= form.label :laboratory_id, "Assigned laboratory (optional)", class: "form-label" %>
+      <%= form.collection_select :laboratory_id,
+            Laboratory.includes(:department).order(:name), :id, :name,
+            { include_blank: "None (lecture room only)" },
+            { class: "form-select" } %>
+    </div>
+
+    <div class="col-md-5">
+      <%= form.label :max_capacity, "Max seat capacity", class: "form-label" %>
+      <%= form.number_field :max_capacity, min: 1, max: 500, class: "form-control", value: section.max_capacity || 40 %>
     </div>
   </div>
 

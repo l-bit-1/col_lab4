@@ -11,12 +11,45 @@ class Student < ApplicationRecord
   after_create :create_default_user_account, unless: -> { user_id.present? }
   after_destroy :destroy_student_user
 
+  def gpa
+    entries = classlists.loaded? ? classlists : classlists.includes(section: :subject)
+    total_weighted = 0.0
+    total_units = 0
+
+    entries.each do |cl|
+      num = cl.numeric_grade
+      next unless num
+
+      units = cl.section&.subject&.number_of_units.to_i
+      units = 1 if units <= 0
+      total_weighted += num * units
+      total_units += units
+    end
+
+    return nil if total_units.zero?
+
+    (total_weighted / total_units).round(2)
+  end
+
+  def academic_standing
+    value = gpa
+    return nil unless value
+
+    if value <= 1.75
+      { label: "Dean's Lister", tone: "gold" }
+    elsif value <= 3.0
+      { label: "Good Standing", tone: "navy" }
+    else
+      { label: "Academic Warning", tone: "danger" }
+    end
+  end
+
   def self.ransackable_attributes(auth_object = nil)
-    %w[name first_name middle_name last_name year_level program]
+    %w[name first_name middle_name last_name year_level program department_id number_of_units tuition_fee subjects_count]
   end
 
   def self.ransackable_associations(auth_object = nil)
-    %w[sections]
+    %w[sections department]
   end
 
   private

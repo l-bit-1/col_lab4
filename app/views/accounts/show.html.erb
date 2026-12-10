@@ -1,0 +1,79 @@
+<% content_for :title, "Account Settings" %>
+
+<section class="v-hero v-hero--compact">
+  <%= render "shared/hero_curves" %>
+  <div class="v-hero__head-row">
+    <div class="d-flex align-items-center gap-3">
+      <span class="v-avatar v-avatar--lg" aria-hidden="true"><%= initials_for(current_user.email) %></span>
+      <div>
+        <div class="v-eyebrow">Account & security</div>
+        <h1>Account <span>Settings</span></h1>
+        <p class="v-hero__sub mt-1"><%= current_user.email %> · Role: <%= current_user.role.capitalize %></p>
+      </div>
+    </div>
+
+    <% if student? && current_user.student %>
+      <%= link_to student_path(current_user.student), class: "v-btn-secondary" do %>
+        <i class="bi bi-person" aria-hidden="true"></i>
+        <span>Open my profile</span>
+      <% end %>
+    <% end %>
+  </div>
+</section>
+
+<section class="v-section">
+  <div class="v-form-card">
+    <h2 style="font-size: 20px; font-weight: 700; margin: 0 0 6px;">Change password</h2>
+    <p class="mb-4" style="color: var(--muted); font-size: 15px;">
+      Use a strong password of at least 6 characters. If you were assigned a default student password, update it here.
+    </p>
+
+    <%= form_with url: password_account_path, method: :patch do |form| %>
+      <div class="mb-3" data-controller="password-toggle">
+        <%= form.label :current_password, "Current password", class: "form-label" %>
+        <div class="v-login-pass-wrap">
+          <%= form.password_field :current_password, class: "form-control", required: true,
+                autocomplete: "current-password",
+                data: { password_toggle_target: "input" } %>
+          <button type="button" class="v-login-pass-toggle"
+                  data-action="password-toggle#toggle" aria-label="Show password" aria-pressed="false">
+            <i class="bi bi-eye" data-password-toggle-target="icon" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-md-6" data-controller="password-toggle">
+          <%= form.label :password, "New password", class: "form-label" %>
+          <div class="v-login-pass-wrap">
+            <%= form.password_field :password, class: "form-control", required: true, minlength: 6,
+                  autocomplete: "new-password",
+                  data: { password_toggle_target: "input" } %>
+            <button type="button" class="v-login-pass-toggle"
+                    data-action="password-toggle#toggle" aria-label="Show password" aria-pressed="false">
+              <i class="bi bi-eye" data-password-toggle-target="icon" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="col-md-6" data-controller="password-toggle">
+          <%= form.label :password_confirmation, "Confirm new password", class: "form-label" %>
+          <div class="v-login-pass-wrap">
+            <%= form.password_field :password_confirmation, class: "form-control", required: true, minlength: 6,
+                  autocomplete: "new-password",
+                  data: { password_toggle_target: "input" } %>
+            <button type="button" class="v-login-pass-toggle"
+                    data-action="password-toggle#toggle" aria-label="Show password" aria-pressed="false">
+              <i class="bi bi-eye" data-password-toggle-target="icon" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2 pt-3" style="border-top: 1px solid var(--border)">
+        <%= form.submit "Update password", class: "v-btn-primary" %>
+        <%= link_to "Cancel", root_path, class: "v-btn-secondary" %>
+      </div>
+    <% end %>
+  </div>
+</section>

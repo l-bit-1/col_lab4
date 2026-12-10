@@ -1,0 +1,187 @@
+<% content_for :title, "Reports" %>
+
+<section class="v-hero">
+  <%= render "shared/hero_curves" %>
+  <div>
+    <div class="v-eyebrow">Admin analytics</div>
+    <h1>University <span>Reports</span></h1>
+    <p class="v-hero__sub">Live enrollment, tuition assessments, faculty payroll, and section capacity from the database.</p>
+
+    <div class="v-actions mt-4">
+      <%= link_to export_students_path(format: :csv), class: "v-btn-primary" do %>
+        <i class="bi bi-download" aria-hidden="true"></i>
+        <span>Export students CSV</span>
+      <% end %>
+      <%= link_to payroll_reports_path(format: :csv), class: "v-btn-secondary" do %>
+        <i class="bi bi-cash-stack" aria-hidden="true"></i>
+        <span>Export payroll CSV</span>
+      <% end %>
+      <%= link_to activity_logs_path, class: "v-btn-secondary" do %>
+        <i class="bi bi-clock-history" aria-hidden="true"></i>
+        <span>Full activity log</span>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="v-hero-stats v-hero-stats--2col" aria-label="Financial and enrollment overview">
+    <div class="v-hero-stat">
+      <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-people"></i></span>
+      <div>
+        <b><%= @total_students %></b>
+        <span>Total students</span>
+      </div>
+    </div>
+    <div class="v-hero-stat">
+      <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-cash-coin"></i></span>
+      <div>
+        <b><%= number_to_currency(@total_tuition, unit: "₱") %></b>
+        <span>Total tuition assessed</span>
+      </div>
+    </div>
+    <div class="v-hero-stat">
+      <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-wallet2"></i></span>
+      <div>
+        <b><%= number_to_currency(@total_payroll, unit: "₱") %></b>
+        <span>Monthly faculty payroll</span>
+      </div>
+    </div>
+    <div class="v-hero-stat">
+      <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-layers"></i></span>
+      <div>
+        <b><%= @total_units_enrolled %></b>
+        <span>Total units enrolled</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="v-section">
+  <div class="v-section-head">
+    <h2>Department summary</h2>
+    <span class="v-count"><%= pluralize(@departments.size, "department") %></span>
+  </div>
+
+  <div class="v-card--static">
+    <div class="table-responsive">
+      <table class="v-table">
+        <thead>
+          <tr>
+            <th>Department</th>
+            <th class="num-col">Students</th>
+            <th class="num-col">Teachers</th>
+            <th class="num-col">Labs</th>
+            <th class="num-col">Tuition assessed</th>
+            <th class="num-col">Monthly payroll</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @departments.each do |dept| %>
+            <% dept_tuition = dept.students.sum { |s| s.tuition_fee.to_f } %>
+            <% dept_payroll = dept.teachers.sum(&:monthly_salary).to_f %>
+            <tr>
+              <td>
+                <%= link_to dept.name, department_path(dept), class: "fw-semibold text-decoration-none", style: "color: var(--ink)" %>
+                <div class="small" style="color: var(--muted)"><%= dept.location.presence || "No location set" %></div>
+              </td>
+              <td class="num-col"><%= dept.students.size %></td>
+              <td class="num-col"><%= dept.teachers.size %></td>
+              <td class="num-col"><%= dept.laboratories.size %></td>
+              <td class="num-col fw-semibold"><%= number_to_currency(dept_tuition, unit: "₱") %></td>
+              <td class="num-col fw-semibold"><%= number_to_currency(dept_payroll, unit: "₱") %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="v-section">
+  <div class="v-grid--two">
+    <div class="v-card--static">
+      <div class="v-panel-head">
+        <h3><i class="bi bi-mortarboard me-2" aria-hidden="true"></i>Enrollment by program</h3>
+        <span class="v-count"><%= pluralize(@program_counts.size, "program") %></span>
+      </div>
+      <div class="v-panel-body">
+        <% if @program_counts.any? %>
+          <% max_prog = @program_counts.values.max.to_f %>
+          <div class="d-grid gap-3">
+            <% @program_counts.each do |program, count| %>
+              <div>
+                <div class="d-flex justify-content-between small mb-1">
+                  <span class="fw-semibold"><%= program %></span>
+                  <span style="color: var(--muted)"><%= pluralize(count, "student") %></span>
+                </div>
+                <div class="v-bar-track">
+                  <div class="v-bar-fill" style="width: <%= max_prog > 0 ? ((count / max_prog) * 100).round : 0 %>%;"></div>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <p class="mb-0" style="color: var(--muted)">No program data yet.</p>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="v-card--static">
+      <div class="v-panel-head">
+        <h3><i class="bi bi-collection me-2" aria-hidden="true"></i>Section seat utilization</h3>
+        <span class="v-count"><%= pluralize(@sections.size, "section") %></span>
+      </div>
+      <div class="v-panel-body">
+        <% if @sections.any? %>
+          <div class="d-grid gap-3">
+            <% @sections.each do |sec| %>
+              <% pct = sec.occupancy_percent %>
+              <div>
+                <div class="d-flex justify-content-between small mb-1">
+                  <%= link_to sec.display_name, section_path(sec), class: "fw-semibold text-decoration-none", style: "color: var(--ink)" %>
+                  <span style="color: var(--muted)"><%= sec.enrolled_count %> / <%= sec.capacity %> seats (<%= pct %>%)</span>
+                </div>
+                <div class="v-bar-track">
+                  <div class="v-bar-fill <%= sec.full? ? 'v-bar-fill--danger' : (pct >= 80 ? 'v-bar-fill--warn' : '') %>"
+                       style="width: <%= pct %>%;"></div>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <p class="mb-0" style="color: var(--muted)">No sections created yet.</p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="v-section">
+  <div class="v-section-head">
+    <h2>Recent activity</h2>
+    <%= link_to activity_logs_path, class: "v-link" do %>
+      <span>View all activity</span>
+      <i class="bi bi-arrow-right" aria-hidden="true"></i>
+    <% end %>
+  </div>
+
+  <div class="v-card--static">
+    <% if @recent_logs.any? %>
+      <div class="v-list-rows">
+        <% @recent_logs.each do |log| %>
+          <div class="v-list-row">
+            <div class="d-flex align-items-center gap-3 min-w-0">
+              <span class="v-chip"><%= log.action.tr("_", " ").capitalize %></span>
+              <div class="min-w-0">
+                <div class="fw-semibold"><%= log.summary %></div>
+                <div class="small" style="color: var(--muted)"><%= log.user&.email || "System" %></div>
+              </div>
+            </div>
+            <span class="small flex-shrink-0" style="color: var(--muted)"><%= time_ago_in_words(log.created_at) %> ago</span>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="v-panel-body" style="color: var(--muted)">No activity recorded yet.</div>
+    <% end %>
+  </div>
+</section>

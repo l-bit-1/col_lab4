@@ -6,18 +6,41 @@
     <div class="v-eyebrow">Ateneo de Naga University</div>
     <% if student? %>
       <h1>Student <span>Portal</span></h1>
-      <p class="v-hero__sub">View your profile, department, enrolled subjects, sections, and class lists below.</p>
+      <p class="v-hero__sub">
+        <% if @student %>
+          Welcome back, <strong><%= @student.first_name %></strong> · <%= @student.program %> · Year <%= @student.year_level %>.
+        <% else %>
+          View your profile, department, enrolled subjects, sections, and class lists below.
+        <% end %>
+      </p>
+
+      <% if @student %>
+        <div class="v-actions mt-4">
+          <%= link_to cor_student_path(@student), class: "v-btn-primary" do %>
+            <i class="bi bi-printer" aria-hidden="true"></i>
+            <span>Print COR</span>
+          <% end %>
+          <%= link_to grades_student_path(@student), class: "v-btn-secondary" do %>
+            <i class="bi bi-award" aria-hidden="true"></i>
+            <span>Grade report</span>
+          <% end %>
+          <%= link_to calendar_student_path(@student, format: :ics), class: "v-btn-secondary" do %>
+            <i class="bi bi-calendar-plus" aria-hidden="true"></i>
+            <span>Export .ics</span>
+          <% end %>
+        </div>
+      <% end %>
     <% else %>
       <h1>Department <span>Student</span> Directory</h1>
-      <p class="v-hero__sub">Search for a student, or jump to any section below.</p>
+      <p class="v-hero__sub">Search across students, faculty, departments, and sections, or jump below.</p>
 
       <div class="v-search"
            data-controller="autocomplete"
-           data-autocomplete-url-value="<%= search_students_path %>">
+           data-autocomplete-url-value="<%= global_search_path %>">
         <i class="bi bi-search v-search__icon" aria-hidden="true"></i>
         <input type="search"
-               aria-label="Search student name"
-               placeholder="Search student name…"
+               aria-label="Global search"
+               placeholder="Search students, teachers, departments, sections…"
                autocomplete="off"
                data-autocomplete-target="input"
                data-action="input->autocomplete#search keydown->autocomplete#keydown">
@@ -48,6 +71,66 @@
     <% end %>
   </div>
 </section>
+
+<% if student? && @using_default_password %>
+  <div class="v-warn-banner mt-4" role="status">
+    <div class="d-flex align-items-center gap-3">
+      <i class="bi bi-shield-exclamation fs-4" aria-hidden="true"></i>
+      <div>
+        <div class="fw-semibold">You are still using the default student password.</div>
+        <div class="small">For your account security, update your password in Account Settings.</div>
+      </div>
+    </div>
+    <%= link_to account_path, class: "v-btn-secondary flex-shrink-0" do %>
+      <i class="bi bi-key" aria-hidden="true"></i>
+      <span>Change password</span>
+    <% end %>
+  </div>
+<% end %>
+
+<% if student? && @student %>
+  <section class="v-section" aria-label="Today's classes">
+    <div class="v-section-head">
+      <h2>Today's classes (<%= Date.current.strftime("%A") %>)</h2>
+      <%= link_to student_path(@student), class: "v-link" do %>
+        <span>Full weekly timetable</span>
+        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+      <% end %>
+    </div>
+
+    <% if @todays_classes.any? %>
+      <div class="v-faculty-grid">
+        <% @todays_classes.each do |entry| %>
+          <% sec = entry[:section] %>
+          <%= link_to section_path(sec), class: "v-faculty-card" do %>
+            <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-clock"></i></span>
+            <span class="v-faculty-card__meta">
+              <small class="fw-semibold" style="color: var(--gold-dark)">
+                <%= TimeslotParser.format_minutes(entry[:start_min]) %> – <%= TimeslotParser.format_minutes(entry[:end_min]) %>
+              </small>
+              <b><%= sec.subject&.name %> · <%= sec.name %></b>
+              <small><%= [ sec.effective_location || "TBA", sec.subject&.teacher&.name ].compact.join(" · ") %></small>
+            </span>
+            <i class="bi bi-arrow-right v-faculty-card__arrow" aria-hidden="true"></i>
+          <% end %>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="v-card--static">
+        <div class="v-panel-body d-flex flex-wrap align-items-center justify-content-between gap-2">
+          <span style="color: var(--muted)">
+            <i class="bi bi-calendar-check me-2" aria-hidden="true"></i>
+            No classes scheduled for <%= Date.current.strftime("%A") %>.
+          </span>
+          <%= link_to student_path(@student), class: "v-link" do %>
+            <span>View weekly schedule</span>
+            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </section>
+<% end %>
 
 <section class="v-section" aria-label="At a glance">
   <div class="v-section-head">
@@ -81,6 +164,32 @@
     <% end %>
   </div>
 </section>
+
+<% if student? && @my_instructors.present? %>
+  <section class="v-section" aria-label="My instructors">
+    <div class="v-section-head">
+      <h2>My instructors</h2>
+      <span class="v-count"><%= pluralize(@my_instructors.size, "instructor") %></span>
+    </div>
+
+    <div class="v-faculty-grid">
+      <% @my_instructors.each do |teacher| %>
+        <div class="v-faculty-card">
+          <span class="v-avatar" aria-hidden="true"><%= initials_for(teacher.name) %></span>
+          <span class="v-faculty-card__meta">
+            <b><%= teacher.name %></b>
+            <small><%= [ teacher.specialization, teacher.department&.name ].compact_blank.join(" · ") %></small>
+            <% if teacher.email.present? %>
+              <small class="mt-1">
+                <%= mail_to teacher.email, teacher.email, class: "v-link", style: "font-size: 13px; min-height: auto;" %>
+              </small>
+            <% end %>
+          </span>
+        </div>
+      <% end %>
+    </div>
+  </section>
+<% end %>
 
 <% unless student? %>
   <section class="v-section" aria-label="Faculty">
@@ -117,5 +226,134 @@
         <% end %>
       </div>
     <% end %>
+  </section>
+<% end %>
+
+<% if staff? %>
+  <section class="v-section" aria-label="Staff operations">
+    <div class="v-section-head">
+      <h2>Needs attention</h2>
+      <%= link_to schedules_path, class: "v-link" do %>
+        <span>Campus room schedules</span>
+        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+      <% end %>
+    </div>
+
+    <div class="v-grid--two">
+      <div class="v-card--static">
+        <div class="v-panel-head">
+          <h3><i class="bi bi-person-exclamation me-2" aria-hidden="true"></i>Unenrolled students</h3>
+          <span class="v-chip <%= @unenrolled_count.to_i > 0 ? 'v-chip--gold' : 'v-chip--muted' %>"><%= @unenrolled_count.to_i %></span>
+        </div>
+        <% if @unenrolled_students.present? %>
+          <div class="v-list-rows">
+            <% @unenrolled_students.each do |stu| %>
+              <%= link_to student_path(stu), class: "v-list-row" do %>
+                <div class="d-flex align-items-center gap-3 min-w-0">
+                  <span class="v-avatar" aria-hidden="true"><%= initials_for(stu.name) %></span>
+                  <div class="min-w-0">
+                    <div class="fw-semibold text-truncate"><%= stu.name %></div>
+                    <div class="small text-truncate" style="color: var(--muted)"><%= stu.program %> · Year <%= stu.year_level %></div>
+                  </div>
+                </div>
+                <span class="v-link flex-shrink-0">Enroll <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+              <% end %>
+            <% end %>
+          </div>
+        <% else %>
+          <div class="v-panel-body" style="color: var(--muted)">All students are enrolled in at least one section.</div>
+        <% end %>
+      </div>
+
+      <div class="v-card--static d-flex flex-column">
+        <div class="v-panel-head">
+          <h3><i class="bi bi-speedometer2 me-2" aria-hidden="true"></i>Sections near capacity &amp; grading</h3>
+          <span class="v-chip"><%= pluralize(@pending_grades_count.to_i, "pending grade") %></span>
+        </div>
+        <div class="v-panel-body flex-grow-1">
+          <% if @crowded_sections.present? %>
+            <div class="d-grid gap-3">
+              <% @crowded_sections.each do |sec| %>
+                <% pct = sec.occupancy_percent %>
+                <div>
+                  <div class="d-flex justify-content-between small mb-1">
+                    <%= link_to sec.display_name, section_path(sec), class: "fw-semibold text-decoration-none", style: "color: var(--ink)" %>
+                    <span style="color: var(--muted)"><%= sec.enrolled_count %> / <%= sec.capacity %> (<%= pct %>%)</span>
+                  </div>
+                  <div class="v-bar-track">
+                    <div class="v-bar-fill <%= sec.full? ? 'v-bar-fill--danger' : 'v-bar-fill--warn' %>" style="width: <%= pct %>%;"></div>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          <% else %>
+            <p class="mb-3" style="color: var(--muted)">No sections are currently near full capacity.</p>
+          <% end %>
+
+          <div class="mt-3 pt-3 d-flex flex-wrap gap-2" style="border-top: 1px solid var(--border)">
+            <%= link_to sections_path, class: "v-btn-secondary", style: "height: 38px; padding: 0 14px; font-size: 13px;" do %>
+              <i class="bi bi-collection" aria-hidden="true"></i>
+              <span>Manage sections &amp; grades</span>
+            <% end %>
+            <%= link_to new_classlist_path, class: "v-btn-secondary", style: "height: 38px; padding: 0 14px; font-size: 13px;" do %>
+              <i class="bi bi-plus-lg" aria-hidden="true"></i>
+              <span>Enroll student</span>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <% if @my_recent_activity.present? %>
+    <section class="v-section" aria-label="My recent actions">
+      <div class="v-section-head">
+        <h2>My recent actions</h2>
+        <span class="v-count">Last <%= @my_recent_activity.size %> updates</span>
+      </div>
+
+      <div class="v-card--static">
+        <div class="v-list-rows">
+          <% @my_recent_activity.each do |log| %>
+            <div class="v-list-row">
+              <div class="d-flex align-items-center gap-3 min-w-0">
+                <span class="v-chip"><%= log.action.tr("_", " ").capitalize %></span>
+                <div class="fw-semibold"><%= log.summary %></div>
+              </div>
+              <span class="small flex-shrink-0" style="color: var(--muted)"><%= time_ago_in_words(log.created_at) %> ago</span>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </section>
+  <% end %>
+<% end %>
+
+<% if admin? && @recent_activity.any? %>
+  <section class="v-section" aria-label="Recent activity">
+    <div class="v-section-head">
+      <h2>Recent activity</h2>
+      <%= link_to activity_logs_path, class: "v-link" do %>
+        <span>View full log</span>
+        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+      <% end %>
+    </div>
+
+    <div class="v-card--static">
+      <div class="v-list-rows">
+        <% @recent_activity.each do |log| %>
+          <div class="v-list-row">
+            <div class="d-flex align-items-center gap-3 min-w-0">
+              <span class="v-chip"><%= log.action.tr("_", " ").capitalize %></span>
+              <div class="min-w-0">
+                <div class="fw-semibold"><%= log.summary %></div>
+                <div class="small" style="color: var(--muted)"><%= log.user&.email || "System" %></div>
+              </div>
+            </div>
+            <span class="small flex-shrink-0" style="color: var(--muted)"><%= time_ago_in_words(log.created_at) %> ago</span>
+          </div>
+        <% end %>
+      </div>
+    </div>
   </section>
 <% end %>

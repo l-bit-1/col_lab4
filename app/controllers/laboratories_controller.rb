@@ -18,6 +18,7 @@ class LaboratoriesController < ApplicationController
   # GET /laboratories/1 or /laboratories/1.json
   def show
     add_breadcrumb @laboratory.name, laboratory_path(@laboratory)
+    @scheduled_sections = @laboratory.sections.includes(subject: :teacher).order(:name)
   end
 
   # GET /laboratories/new

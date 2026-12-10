@@ -1,0 +1,131 @@
+<% content_for :title, "Grade Report · #{@student.name}" %>
+
+<section class="v-hero v-hero--compact no-print">
+  <%= render "shared/hero_curves" %>
+  <div class="v-hero__head-row">
+    <div>
+      <div class="v-eyebrow">Academic record</div>
+      <h1>Grade <span>Report</span></h1>
+      <p class="v-hero__sub">Unofficial transcript and GPA standing for <%= @student.name %>.</p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+      <%= link_to student_path(@student), class: "v-btn-secondary" do %>
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+        <span>Back to profile</span>
+      <% end %>
+      <button type="button" class="v-btn-primary" onclick="window.print()">
+        <i class="bi bi-printer" aria-hidden="true"></i>
+        <span>Print grade report</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<section class="v-section">
+  <article class="v-cor-sheet v-card--static">
+    <header class="v-cor-header">
+      <div class="d-flex align-items-center gap-3">
+        <div class="side-seal" style="width: 60px; height: 60px;">
+          <%= image_tag "/adnulogo.png", alt: "Ateneo de Naga University Seal" %>
+        </div>
+        <div>
+          <div class="v-eyebrow">Ateneo de Naga University</div>
+          <h2 class="mb-0" style="font-size: 24px; font-weight: 700; letter-spacing: -0.02em;">Unofficial Grade Report</h2>
+          <div class="small" style="color: var(--muted)">Academic Standing Summary · Generated <%= Date.current.strftime("%B %d, %Y") %></div>
+        </div>
+      </div>
+
+      <% if @standing %>
+        <span class="v-chip <%= @standing[:tone] == 'gold' ? 'v-chip--gold' : (@standing[:tone] == 'danger' ? 'v-chip--danger' : '') %>">
+          <i class="bi bi-award" aria-hidden="true"></i>
+          <span><%= @standing[:label] %></span>
+        </span>
+      <% else %>
+        <span class="v-chip v-chip--muted">Grades In Progress</span>
+      <% end %>
+    </header>
+
+    <div class="v-cor-meta">
+      <dl class="v-kv-grid v-kv mb-0">
+        <div>
+          <dt>Student name</dt>
+          <dd><%= @student.name %></dd>
+        </div>
+        <div>
+          <dt>Program</dt>
+          <dd><%= @student.program.presence || "—" %></dd>
+        </div>
+        <div>
+          <dt>Year level</dt>
+          <dd>Year <%= @student.year_level %></dd>
+        </div>
+        <div>
+          <dt>Department</dt>
+          <dd><%= @student.department&.name || "—" %></dd>
+        </div>
+        <div>
+          <dt>Weighted GPA</dt>
+          <dd><%= @gpa ? format("%.2f", @gpa) : "Pending" %></dd>
+        </div>
+        <div>
+          <dt>Academic standing</dt>
+          <dd><%= @standing ? @standing[:label] : "In progress" %></dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="table-responsive">
+      <table class="v-table">
+        <thead>
+          <tr>
+            <th>Subject</th>
+            <th>Section</th>
+            <th>Instructor</th>
+            <th class="num-col">Units</th>
+            <th class="num-col">Final grade</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if @enrollments.any? %>
+            <% @enrollments.each do |cl| %>
+              <% status = cl.grade_status %>
+              <% chip_cls = case status
+                            when "Passed" then "v-chip--gold"
+                            when "Failed", "Dropped" then "v-chip--danger"
+                            else "v-chip--muted"
+                            end %>
+              <tr>
+                <td class="fw-semibold"><%= cl.section.subject.name %></td>
+                <td><%= cl.section.name %></td>
+                <td><%= cl.section.subject.teacher&.name || "—" %></td>
+                <td class="num-col"><%= cl.section.subject.number_of_units %></td>
+                <td class="num-col fw-semibold"><%= cl.grade.presence || "—" %></td>
+                <td><span class="v-chip <%= chip_cls %>"><%= status %></span></td>
+              </tr>
+            <% end %>
+          <% else %>
+            <tr>
+              <td colspan="6" style="color: var(--muted)">No enrolled subjects on record.</td>
+            </tr>
+          <% end %>
+        </tbody>
+        <tfoot>
+          <tr style="background: var(--fill-panel); font-weight: 700;">
+            <td colspan="3" style="padding: 14px 18px;">Total Units &amp; Weighted GPA</td>
+            <td class="num-col" style="padding: 14px 18px;"><%= @student.number_of_units %></td>
+            <td class="num-col" style="padding: 14px 18px;"><%= @gpa ? format("%.2f", @gpa) : "—" %></td>
+            <td style="padding: 14px 18px;"><%= @standing ? @standing[:label] : "In progress" %></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <footer class="v-cor-footer">
+      <div class="small" style="color: var(--muted)">
+        Grading scale: 1.00 (Highest) to 3.00 (Passing), 5.00 (Failing), INC (Incomplete), DRP (Dropped). Dean's List requires a weighted GPA of 1.75 or better.
+      </div>
+    </footer>
+  </article>
+</section>

@@ -62,7 +62,13 @@ export default class extends Controller {
     const typed = this.inputTarget.value.trim()
     const labels = {
       starts: `Names starting with “${typed}”`,
-      contains: `Names containing “${typed}”`
+      contains: `Names containing “${typed}”`,
+      students: "Students",
+      teachers: "Teachers",
+      departments: "Departments",
+      subjects: "Subjects",
+      sections: "Sections",
+      laboratories: "Laboratories"
     }
 
     let lastGroup = null

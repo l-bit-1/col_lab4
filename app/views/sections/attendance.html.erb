@@ -1,0 +1,116 @@
+<% content_for :title, "Attendance · #{@section.name}" %>
+
+<section class="v-hero v-hero--compact no-print">
+  <%= render "shared/hero_curves" %>
+  <div class="v-hero__head-row">
+    <div>
+      <div class="v-eyebrow">Registrar roster</div>
+      <h1>Class <span>Attendance Sheet</span></h1>
+      <p class="v-hero__sub">Printable attendance roster for <%= @section.display_name %>.</p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+      <%= link_to section_path(@section), class: "v-btn-secondary" do %>
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+        <span>Back to section</span>
+      <% end %>
+      <button type="button" class="v-btn-primary" onclick="window.print()">
+        <i class="bi bi-printer" aria-hidden="true"></i>
+        <span>Print attendance sheet</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<section class="v-section">
+  <article class="v-cor-sheet v-card--static">
+    <header class="v-cor-header">
+      <div class="d-flex align-items-center gap-3">
+        <div class="side-seal" style="width: 56px; height: 56px;">
+          <%= image_tag "/adnulogo.png", alt: "Ateneo de Naga University Seal" %>
+        </div>
+        <div>
+          <div class="v-eyebrow">Ateneo de Naga University</div>
+          <h2 class="mb-0" style="font-size: 24px; font-weight: 700; letter-spacing: -0.02em;">Class Attendance Sheet</h2>
+          <div class="small" style="color: var(--muted)">Generated <%= Date.current.strftime("%B %d, %Y") %></div>
+        </div>
+      </div>
+      <span class="v-chip"><%= pluralize(@enrollments.size, "student") %></span>
+    </header>
+
+    <div class="v-cor-meta">
+      <dl class="v-kv-grid v-kv mb-0">
+        <div>
+          <dt>Subject</dt>
+          <dd><%= @section.subject&.name || "—" %></dd>
+        </div>
+        <div>
+          <dt>Section</dt>
+          <dd><%= @section.name %></dd>
+        </div>
+        <div>
+          <dt>Instructor</dt>
+          <dd><%= @section.subject&.teacher&.name || "—" %></dd>
+        </div>
+        <div>
+          <dt>Room / Laboratory</dt>
+          <dd><%= @section.effective_location || "TBA" %></dd>
+        </div>
+        <div>
+          <dt>Schedule</dt>
+          <dd><%= @section.timeslot.presence || "TBA" %></dd>
+        </div>
+        <div>
+          <dt>Seat load</dt>
+          <dd><%= @enrollments.size %> / <%= @section.capacity %></dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="table-responsive">
+      <table class="v-table v-attendance-table">
+        <thead>
+          <tr>
+            <th style="width: 48px;">#</th>
+            <th>Student name</th>
+            <th>Program &amp; year</th>
+            <% 6.times do |i| %>
+              <th class="text-center" style="width: 72px;">Date <%= i + 1 %></th>
+            <% end %>
+          </tr>
+        </thead>
+        <tbody>
+          <% if @enrollments.any? %>
+            <% @enrollments.each_with_index do |cl, idx| %>
+              <tr>
+                <td style="color: var(--muted)"><%= idx + 1 %></td>
+                <td class="fw-semibold"><%= cl.student.name %></td>
+                <td class="small" style="color: var(--muted)"><%= cl.student.program %> · Y<%= cl.student.year_level %></td>
+                <% 6.times do %>
+                  <td class="v-attendance-box"></td>
+                <% end %>
+              </tr>
+            <% end %>
+          <% else %>
+            <tr>
+              <td colspan="9" style="color: var(--muted)">No students enrolled in this section yet.</td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="v-cor-footer">
+      <div class="v-cor-sig">
+        <div class="v-cor-sig__line"></div>
+        <div class="fw-semibold"><%= @section.subject&.teacher&.name || "Instructor" %></div>
+        <div class="small" style="color: var(--muted)">Faculty Signature</div>
+      </div>
+      <div class="v-cor-sig">
+        <div class="v-cor-sig__line"></div>
+        <div class="fw-semibold">Registrar / Staff</div>
+        <div class="small" style="color: var(--muted)">Verified via myADNU Larper</div>
+      </div>
+    </footer>
+  </article>
+</section>

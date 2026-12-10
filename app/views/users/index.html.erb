@@ -1,0 +1,136 @@
+<% content_for :title, "Users" %>
+
+<section class="v-hero">
+  <%= render "shared/hero_curves" %>
+  <div>
+    <div class="v-eyebrow">Admin controls</div>
+    <h1>User <span>Accounts</span></h1>
+    <p class="v-hero__sub">Manage administrator, staff, and student portal logins.</p>
+
+    <div class="v-actions mt-4">
+      <%= link_to new_user_path, class: "v-btn-primary" do %>
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+        <span>New user</span>
+      <% end %>
+
+      <% if @students_without_account > 0 %>
+        <%= button_to generate_missing_student_accounts_users_path,
+              method: :post,
+              class: "v-btn-secondary",
+              form: { data: { turbo_confirm: "Generate login accounts for #{@students_without_account} student(s) using default password #{StudentAccountGenerator::DEFAULT_PASSWORD}?" } } do %>
+          <i class="bi bi-magic" aria-hidden="true"></i>
+          <span>Generate <%= pluralize(@students_without_account, "missing student login") %></span>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div class="v-actions mt-3">
+      <span class="v-actions__label">Filter by role:</span>
+      <%= link_to "All (#{@role_counts.values.sum})", users_path, class: "v-pill #{@role_filter.blank? ? 'v-pill--active' : ''}" %>
+      <% %w[admin staff student].each do |role| %>
+        <%= link_to "#{role.capitalize} (#{@role_counts[role].to_i})",
+              users_path(role: role),
+              class: "v-pill #{@role_filter == role ? 'v-pill--active' : ''}" %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="v-hero-stats" aria-label="Account summary">
+    <div class="v-hero-stat">
+      <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-shield-check"></i></span>
+      <div>
+        <b><%= @role_counts["admin"].to_i %></b>
+        <span>Admins</span>
+      </div>
+    </div>
+    <div class="v-hero-stat">
+      <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-person-workspace"></i></span>
+      <div>
+        <b><%= @role_counts["staff"].to_i %></b>
+        <span>Staff</span>
+      </div>
+    </div>
+    <div class="v-hero-stat">
+      <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-mortarboard"></i></span>
+      <div>
+        <b><%= @role_counts["student"].to_i %></b>
+        <span>Student logins</span>
+      </div>
+    </div>
+    <div class="v-hero-stat">
+      <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-person-exclamation"></i></span>
+      <div>
+        <b><%= @students_without_account %></b>
+        <span>Unlinked students</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="v-section">
+  <div class="v-section-head">
+    <h2><%= @role_filter ? "#{@role_filter.capitalize} accounts" : "All user accounts" %></h2>
+    <span class="v-count"><%= pluralize(@users.size, "account") %></span>
+  </div>
+
+  <div class="v-card--static">
+    <% if @users.any? %>
+      <div class="table-responsive">
+        <table class="v-table">
+          <thead>
+            <tr>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Linked profile</th>
+              <th>Created</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @users.each do |user| %>
+              <tr>
+                <td>
+                  <div class="d-flex align-items-center gap-3">
+                    <span class="v-avatar" aria-hidden="true"><%= initials_for(user.email) %></span>
+                    <div>
+                      <div class="fw-semibold"><%= user.email %></div>
+                      <% if user == current_user %>
+                        <span class="small" style="color: var(--gold-dark)">Signed in now</span>
+                      <% end %>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <span class="v-chip <%= user.admin? ? 'v-chip--gold' : (user.student? ? 'v-chip--muted' : '') %>">
+                    <%= user.role.capitalize %>
+                  </span>
+                </td>
+                <td>
+                  <% if user.student %>
+                    <%= link_to user.student.name, student_path(user.student), class: "v-link" %>
+                  <% else %>
+                    <span style="color: var(--muted)">—</span>
+                  <% end %>
+                </td>
+                <td style="color: var(--muted)"><%= user.created_at.strftime("%b %d, %Y") %></td>
+                <td class="text-end">
+                  <% if user != current_user %>
+                    <%= button_to user_path(user), method: :delete,
+                          class: "v-icon-btn v-icon-btn--danger",
+                          aria: { label: "Delete #{user.email}" },
+                          title: "Delete account",
+                          form: { data: { turbo_confirm: "Delete account #{user.email}?" } } do %>
+                      <i class="bi bi-trash" aria-hidden="true"></i>
+                    <% end %>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <div class="v-panel-body" style="color: var(--muted)">No accounts match this filter.</div>
+    <% end %>
+  </div>
+</section>

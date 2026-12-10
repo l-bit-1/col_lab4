@@ -10,9 +10,23 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_141600) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_132000) do
+  create_table "activity_logs", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.string "action", null: false
+    t.datetime "created_at", null: false
+    t.string "summary", null: false
+    t.bigint "target_id"
+    t.string "target_type"
+    t.datetime "updated_at", null: false
+    t.bigint "user_id"
+    t.index ["created_at"], name: "index_activity_logs_on_created_at"
+    t.index ["target_type", "target_id"], name: "index_activity_logs_on_target_type_and_target_id"
+    t.index ["user_id"], name: "index_activity_logs_on_user_id"
+  end
+
   create_table "classlists", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.datetime "created_at", null: false
+    t.string "grade"
     t.bigint "section_id", null: false
     t.bigint "student_id", null: false
     t.datetime "updated_at", null: false
@@ -41,12 +55,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_141600) do
 
   create_table "sections", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.datetime "created_at", null: false
+    t.bigint "laboratory_id"
+    t.integer "max_capacity", default: 40, null: false
     t.string "name"
     t.string "room"
     t.integer "student_count", default: 0
     t.bigint "subject_id", null: false
     t.string "timeslot"
     t.datetime "updated_at", null: false
+    t.index ["laboratory_id"], name: "index_sections_on_laboratory_id"
     t.index ["subject_id"], name: "index_sections_on_subject_id"
   end
 
@@ -100,9 +117,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_141600) do
     t.index ["email"], name: "index_users_on_email", unique: true
   end
 
+  add_foreign_key "activity_logs", "users"
   add_foreign_key "classlists", "sections"
   add_foreign_key "classlists", "students"
   add_foreign_key "laboratories", "departments"
+  add_foreign_key "sections", "laboratories"
   add_foreign_key "sections", "subjects"
   add_foreign_key "students", "departments"
   add_foreign_key "students", "users"

@@ -80,6 +80,15 @@
               <li class="nav-item"><%= sidebar_link(student? ? "My Profile" : "Students", students_path, "students", "bi-people") %></li>
               <li class="nav-item"><%= sidebar_link "Class Lists", classlists_path, "classlists", "bi-list-check" %></li>
               <li class="nav-item"><%= sidebar_link "Laboratories", laboratories_path, "laboratories", "bi-pc-display" %></li>
+              <% unless student? %>
+                <li class="nav-item"><%= sidebar_link "Schedules", schedules_path, "schedules", "bi-calendar3-week" %></li>
+              <% end %>
+              <% if admin? %>
+                <li class="side-divider" role="separator"><span>Admin</span></li>
+                <li class="nav-item"><%= sidebar_link "Reports", reports_path, "reports", "bi-bar-chart-line" %></li>
+                <li class="nav-item"><%= sidebar_link "Users", users_path, "users", "bi-shield-lock" %></li>
+                <li class="nav-item"><%= sidebar_link "Activity", activity_logs_path, "activity_logs", "bi-clock-history" %></li>
+              <% end %>
             </ul>
           </nav>
 
@@ -92,13 +101,14 @@
             </div>
           </div>
 
-          <div class="side-user">
+          <%= link_to account_path, class: "side-user side-user--link", title: "Account settings & change password" do %>
             <span class="v-avatar" aria-hidden="true"><%= initials_for(current_user.email) %></span>
             <div class="side-user__info">
               <div class="side-user__email" title="<%= current_user.email %>"><%= current_user.email %></div>
-              <div class="side-user__role">Role: <%= current_user.role.capitalize %></div>
+              <div class="side-user__role">Role: <%= current_user.role.capitalize %> · Password</div>
             </div>
-          </div>
+            <i class="bi bi-gear" style="color: var(--muted); font-size: 15px;" aria-hidden="true"></i>
+          <% end %>
 
           <%= button_to session_path, method: :delete, class: "btn-logout" do %>
             <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
