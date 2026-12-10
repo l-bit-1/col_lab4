@@ -91,6 +91,15 @@ body {
   animation-timing-function: cubic-bezier(0.2, 0.9, 0.2, 1);
   overflow: clip;
   border-radius: 22px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow:
+    0 1px 2px rgba(15, 29, 77, 0.06),
+    0 24px 64px rgba(15, 82, 186, 0.22);
+}
+
+::view-transition-image-pair(hero-card) {
+  isolation: auto;
 }
 
 ::view-transition-old(hero-card) {
@@ -604,7 +613,7 @@ body {
   grid-template-columns: 1fr;
   gap: 20px;
   max-width: 860px;
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.68);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.8);
