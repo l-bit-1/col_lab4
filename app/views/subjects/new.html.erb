@@ -1,21 +1,14 @@
 <% content_for :title, "New subject" %>
 
-<div class="page-header glass rounded-4 p-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
-  <div class="d-flex align-items-center gap-3">
-    <i class="bi bi-book fs-2 text-navy"></i>
-    <div>
-      <h1 class="h3 fw-bold mb-0">New subject</h1>
-      <p class="text-body-secondary mb-0">Add a course subject and assign its instructor.</p>
-    </div>
-  </div>
+<%= render "shared/page_header",
+      eyebrow: "Subjects",
+      title: "New subject",
+      subtitle: "Add a course and assign a faculty member.",
+      back_path: subjects_path,
+      back_label: "Back to subjects" %>
 
-  <%= link_to subjects_path, class: "btn btn-outline-secondary" do %>
-    <i class="bi bi-arrow-left me-1"></i>Back
-  <% end %>
-</div>
-
-<div class="card form-panel mb-4">
-  <div class="card-body p-4">
+<section class="v-section">
+  <div class="v-form-card">
     <%= render "form", subject: @subject %>
   </div>
-</div>
+</section>

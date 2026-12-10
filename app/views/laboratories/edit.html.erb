@@ -1,26 +1,17 @@
 <% content_for :title, "Edit #{@laboratory.name}" %>
 
-<div class="page-header glass rounded-4 p-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
-  <div class="d-flex align-items-center gap-3">
-    <i class="bi bi-pc-display fs-2 text-navy"></i>
-    <div>
-      <h1 class="h3 fw-bold mb-0">Edit laboratory</h1>
-      <p class="text-body-secondary mb-0">Update details for <%= @laboratory.name %>.</p>
-    </div>
-  </div>
+<%= render "shared/page_header",
+      eyebrow: "Laboratories",
+      title: "Edit laboratory",
+      subtitle: "Update details for #{@laboratory.name}.",
+      back_path: laboratories_path,
+      back_label: "All laboratories",
+      secondary_path: @laboratory,
+      secondary_label: "View laboratory",
+      secondary_icon: "bi-pc-display" %>
 
-  <div class="d-flex flex-wrap gap-2">
-    <%= link_to @laboratory, class: "btn btn-outline-secondary" do %>
-      <i class="bi bi-eye me-1"></i>View
-    <% end %>
-    <%= link_to laboratories_path, class: "btn btn-outline-secondary" do %>
-      <i class="bi bi-arrow-left me-1"></i>Back
-    <% end %>
-  </div>
-</div>
-
-<div class="card form-panel mb-4">
-  <div class="card-body p-4">
+<section class="v-section">
+  <div class="v-form-card">
     <%= render "form", laboratory: @laboratory %>
   </div>
-</div>
+</section>

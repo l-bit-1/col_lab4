@@ -1,21 +1,33 @@
-<dl class="row mb-0" id="<%= dom_id student %>">
-  <dt class="col-5 text-muted fw-normal">First Name</dt>
-  <dd class="col-7 fw-semibold"><%= student.first_name %></dd>
+<dl class="v-kv-grid v-kv mb-0" id="<%= dom_id student %>">
+  <div>
+    <dt>First name</dt>
+    <dd><%= student.first_name %></dd>
+  </div>
 
   <% if student.middle_name.present? %>
-    <dt class="col-5 text-muted fw-normal">Middle Name</dt>
-    <dd class="col-7"><%= student.middle_name %></dd>
+    <div>
+      <dt>Middle name</dt>
+      <dd><%= student.middle_name %></dd>
+    </div>
   <% end %>
 
-  <dt class="col-5 text-muted fw-normal">Last Name</dt>
-  <dd class="col-7 fw-semibold"><%= student.last_name %></dd>
+  <div>
+    <dt>Last name</dt>
+    <dd><%= student.last_name %></dd>
+  </div>
 
-  <dt class="col-5 text-muted fw-normal">Year Level</dt>
-  <dd class="col-7"><%= student.year_level %></dd>
+  <div>
+    <dt>Year level</dt>
+    <dd>Year <%= student.year_level %></dd>
+  </div>
 
-  <dt class="col-5 text-muted fw-normal">Program</dt>
-  <dd class="col-7"><%= student.program %></dd>
+  <div>
+    <dt>Program</dt>
+    <dd><%= student.program %></dd>
+  </div>
 
-  <dt class="col-5 text-muted fw-normal">Department</dt>
-  <dd class="col-7 mb-0"><%= student.department.name %></dd>
+  <div>
+    <dt>Department</dt>
+    <dd><%= student.department&.name || "Unassigned" %></dd>
+  </div>
 </dl>

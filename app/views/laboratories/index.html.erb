@@ -1,39 +1,181 @@
 <% content_for :title, "Laboratories" %>
+<% department_count = @laboratories.map(&:department_id).compact.uniq.size %>
+<% located_count = @laboratories.count { |l| l.location.present? } %>
 
-<%= render "shared/page_header",
-      title: "Laboratories",
-      subtitle: "Campus computer and engineering labs by department.",
-      new_path: new_laboratory_path,
-      new_label: "New laboratory" %>
+<div data-controller="filter"
+     data-filter-singular-value="laboratory"
+     data-filter-plural-value="laboratories"
+     data-filter-storage-key-value="laboratories">
+  <section class="v-hero">
+    <%= render "shared/hero_curves" %>
+    <div>
+      <div class="v-eyebrow">Ateneo de Naga University</div>
+      <h1>Laboratories</h1>
+      <p class="v-hero__sub">Campus computer and engineering labs by department.</p>
 
-<% if @laboratories.any? %>
-  <div id="laboratories" class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3 mb-4">
-    <% @laboratories.each do |laboratory| %>
-      <div class="col">
-        <div class="card stat-card h-100 position-relative">
-          <div class="card-body d-flex gap-3">
-            <i class="bi bi-pc-display fs-2 text-navy"></i>
-            <div class="flex-grow-1" style="min-width: 0">
-              <h2 class="h5 mb-1">
-                <%= link_to laboratory.name, laboratory,
-                      class: "stretched-link text-decoration-none text-body" %>
-              </h2>
-              <p class="text-body-secondary mb-2">
-                <i class="bi bi-geo-alt"></i>
-                <%= laboratory.location.presence || "No location set" %>
-              </p>
-              <span class="badge text-bg-light border">
-                <i class="bi bi-building me-1"></i><%= laboratory.department&.name || "No department" %>
-              </span>
-            </div>
-          </div>
+      <div class="v-search">
+        <i class="bi bi-search v-search__icon" aria-hidden="true"></i>
+        <input type="search"
+               aria-label="Filter laboratories"
+               placeholder="Filter laboratories by name, room, or department…"
+               autocomplete="off"
+               data-filter-target="input"
+               data-action="input->filter#filter">
+        <kbd>/</kbd>
+      </div>
+
+      <div class="v-actions">
+        <% if admin? %>
+          <%= link_to new_laboratory_path, class: "v-btn-primary" do %>
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            <span>New laboratory</span>
+          <% end %>
+        <% end %>
+
+        <div class="v-seg" role="group" aria-label="View mode">
+          <button class="is-active"
+                  type="button"
+                  aria-label="Card view"
+                  aria-pressed="true"
+                  data-filter-target="cardBtn"
+                  data-action="filter#setCards">
+            <i class="bi bi-grid" aria-hidden="true"></i>
+          </button>
+          <button type="button"
+                  aria-label="List view"
+                  aria-pressed="false"
+                  data-filter-target="listBtn"
+                  data-action="filter#setList">
+            <i class="bi bi-list" aria-hidden="true"></i>
+          </button>
         </div>
       </div>
+    </div>
+
+    <div class="v-hero__photo">
+      <%= image_tag "ateneo_de_naga.jpg", alt: "Ateneo de Naga University campus" %>
+    </div>
+
+    <div class="v-hero-stats" aria-label="At a glance">
+      <div class="v-hero-stat">
+        <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-pc-display"></i></span>
+        <div>
+          <b><%= @laboratories.size %></b>
+          <span><%= @laboratories.size == 1 ? "Laboratory" : "Laboratories" %></span>
+        </div>
+      </div>
+      <div class="v-hero-stat">
+        <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-building"></i></span>
+        <div>
+          <b><%= department_count %></b>
+          <span><%= department_count == 1 ? "Department" : "Departments" %></span>
+        </div>
+      </div>
+      <div class="v-hero-stat">
+        <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-geo-alt"></i></span>
+        <div>
+          <b><%= located_count %></b>
+          <span>With location</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="v-section">
+    <div class="v-section-head">
+      <h2>All laboratories</h2>
+      <span class="v-count" data-filter-target="count"><%= pluralize(@laboratories.size, "laboratory") %></span>
+    </div>
+
+    <% if @laboratories.any? %>
+      <div id="laboratories" class="v-grid--entity" data-filter-target="grid">
+        <% @laboratories.each do |laboratory| %>
+          <article class="v-card"
+                   data-filter-target="item"
+                   data-filter-text="<%= [laboratory.name, laboratory.location, laboratory.department&.name].compact.join(' ') %>">
+            <div class="v-card__head">
+              <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-pc-display"></i></span>
+
+              <% if admin? %>
+                <div class="dropdown">
+                  <button class="v-kebab"
+                          type="button"
+                          data-bs-toggle="dropdown"
+                          aria-expanded="false"
+                          aria-label="More actions for <%= laboratory.name %>">
+                    <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
+                  </button>
+                  <ul class="dropdown-menu dropdown-menu-end v-dropdown">
+                    <li>
+                      <%= link_to edit_laboratory_path(laboratory), class: "dropdown-item" do %>
+                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                        <span>Edit laboratory</span>
+                      <% end %>
+                    </li>
+                    <li>
+                      <%= button_to laboratory_path(laboratory), method: :delete,
+                            class: "dropdown-item text-danger",
+                            form: { data: { turbo_confirm: "Delete #{laboratory.name}? This cannot be undone." } } do %>
+                        <i class="bi bi-trash" aria-hidden="true"></i>
+                        <span>Delete</span>
+                      <% end %>
+                    </li>
+                  </ul>
+                </div>
+              <% end %>
+            </div>
+
+            <div class="v-entity-body">
+              <h3 class="v-entity-name"><%= laboratory.name %></h3>
+
+              <% if laboratory.location.present? %>
+                <div class="v-meta">
+                  <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                  <span><%= laboratory.location %></span>
+                </div>
+              <% else %>
+                <div class="v-meta v-meta--warn">
+                  <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                  <span>No location set</span>
+                  <% if admin? %>
+                    <%= link_to "Add location", edit_laboratory_path(laboratory) %>
+                  <% end %>
+                </div>
+              <% end %>
+
+              <div class="v-meta mt-2">
+                <span class="v-chip">
+                  <i class="bi bi-building" aria-hidden="true"></i>
+                  <span><%= laboratory.department&.name || "Unassigned" %></span>
+                </span>
+              </div>
+            </div>
+
+            <div class="v-card__foot mt-3 pt-3" style="border-top: 1px solid var(--border);">
+              <%= link_to laboratory_path(laboratory), class: "v-link" do %>
+                <span>Open laboratory</span>
+                <i class="bi bi-arrow-right" aria-hidden="true"></i>
+              <% end %>
+            </div>
+          </article>
+        <% end %>
+      </div>
+
+      <div class="v-empty mt-3" data-filter-target="empty" hidden>
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <p class="mb-0">No laboratories match your filter.</p>
+      </div>
+    <% else %>
+      <div class="v-empty">
+        <i class="bi bi-pc-display" aria-hidden="true"></i>
+        <p>No laboratories have been added yet.</p>
+        <% if admin? %>
+          <%= link_to new_laboratory_path, class: "v-btn-primary" do %>
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            <span>New laboratory</span>
+          <% end %>
+        <% end %>
+      </div>
     <% end %>
-  </div>
-<% else %>
-  <div class="glass rounded-4 p-5 text-center text-body-secondary">
-    <i class="bi bi-pc-display fs-1 d-block mb-2"></i>
-    No laboratories yet.
-  </div>
-<% end %>
+  </section>
+</div>

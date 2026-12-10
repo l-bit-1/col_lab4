@@ -1,52 +1,159 @@
-<% content_for :title, "Classlists" %>
+<% content_for :title, "Class Lists" %>
+<% grouped = @classlists.group_by(&:section) %>
+<% unique_students = @classlists.map(&:student_id).compact.uniq.size %>
 
-<%= render "shared/page_header",
-      title: "Classlists",
-      subtitle: "Who is enrolled in each section.",
-      new_path: new_classlist_path,
-      new_label: "Update Classlist",
-      new_icon: "bi-pencil-square",
-      staff_ok: true %>
+<div data-controller="filter"
+     data-filter-singular-value="section roster"
+     data-filter-plural-value="section rosters">
+  <section class="v-hero">
+    <%= render "shared/hero_curves" %>
+    <div>
+      <div class="v-eyebrow">Ateneo de Naga University</div>
+      <h1>Class <span>Lists</span></h1>
+      <p class="v-hero__sub">Who is enrolled in each section.</p>
 
-<% if @classlists.any? %>
-  <div id="classlists" class="card-grid mb-4">
-    <% @classlists.group_by(&:section).each do |section, classlists| %>
-      <div class="card h-100">
-        <div class="card-header bg-transparent d-flex align-items-center justify-content-between">
-          <h2 class="h5 mb-0">
-            <%= section&.subject&.name || "No subject" %> - <%= section&.name || "No section" %>
-          </h2>
-          <span class="badge text-bg-light border"><%= classlists.size %></span>
+      <div class="v-search">
+        <i class="bi bi-search v-search__icon" aria-hidden="true"></i>
+        <input type="search"
+               aria-label="Filter class lists"
+               placeholder="Filter by section, subject, or student…"
+               autocomplete="off"
+               data-filter-target="input"
+               data-action="input->filter#filter">
+        <kbd>/</kbd>
+      </div>
+
+      <% if admin? || staff? %>
+        <div class="v-actions">
+          <%= link_to new_classlist_path, class: "v-btn-primary" do %>
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            <span>Update class list</span>
+          <% end %>
         </div>
+      <% end %>
+    </div>
 
-        <div class="list-group list-group-flush">
-          <% classlists.each do |classlist| %>
-            <div class="list-group-item d-flex align-items-center justify-content-between gap-2">
-              <%= link_to classlist.student&.name || "Unknown student", classlist,
-                    class: "fw-semibold text-decoration-none text-body" %>
+    <div class="v-hero__photo">
+      <%= image_tag "ateneo_de_naga.jpg", alt: "Ateneo de Naga University campus" %>
+    </div>
 
-              <% unless student? %>
-                <div class="d-inline-flex gap-1">
-                  <%= link_to edit_classlist_path(classlist),
-                        class: "btn btn-sm btn-outline-secondary", title: "Edit" do %>
-                    <i class="bi bi-pencil"></i>
+    <div class="v-hero-stats" aria-label="At a glance">
+      <div class="v-hero-stat">
+        <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-collection"></i></span>
+        <div>
+          <b><%= grouped.size %></b>
+          <span>Active sections</span>
+        </div>
+      </div>
+      <div class="v-hero-stat">
+        <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-list-check"></i></span>
+        <div>
+          <b><%= @classlists.size %></b>
+          <span>Enrollments</span>
+        </div>
+      </div>
+      <div class="v-hero-stat">
+        <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-people"></i></span>
+        <div>
+          <b><%= unique_students %></b>
+          <span><%= unique_students == 1 ? "Student" : "Unique students" %></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="v-section">
+    <div class="v-section-head">
+      <h2>Section rosters</h2>
+      <span class="v-count" data-filter-target="count"><%= pluralize(grouped.size, "section roster") %></span>
+    </div>
+
+    <% if grouped.any? %>
+      <div id="classlists" class="v-grid--entity">
+        <% grouped.each do |section, classlists| %>
+          <% student_names = classlists.map { |c| c.student&.name }.compact.join(" ") %>
+          <article class="v-card--static d-flex flex-column"
+                   data-filter-target="item"
+                   data-filter-text="<%= [section&.name, section&.subject&.name, section&.subject&.teacher&.name, student_names].compact.join(' ') %>">
+            <div class="v-panel-head">
+              <div class="min-w-0">
+                <h3 class="text-truncate"><%= section&.subject&.name || "No subject" %></h3>
+                <div class="small" style="color: var(--muted)">
+                  <%= section&.name || "No section" %>
+                  <% if section&.subject&.teacher %>
+                    · <%= section.subject.teacher.name %>
                   <% end %>
-                  <%= button_to classlist_path(classlist), method: :delete,
-                        class: "btn btn-sm btn-outline-danger", title: "Remove from section",
-                        form: { data: { turbo_confirm: "Remove #{classlist.student&.name} from this section?" } } do %>
-                    <i class="bi bi-trash"></i>
+                </div>
+              </div>
+              <span class="v-chip"><%= classlists.size %></span>
+            </div>
+
+            <div class="v-list-rows flex-grow-1">
+              <% classlists.each do |classlist| %>
+                <div class="v-list-row">
+                  <div class="d-flex align-items-center gap-3 min-w-0">
+                    <span class="v-avatar" aria-hidden="true"><%= initials_for(classlist.student&.name) %></span>
+                    <%= link_to classlist.student&.name || "Unknown student", classlist,
+                          class: "fw-semibold text-decoration-none text-truncate", style: "color: var(--ink)" %>
+                  </div>
+
+                  <% unless student? %>
+                    <div class="v-table__actions flex-shrink-0">
+                      <%= link_to edit_classlist_path(classlist),
+                            class: "v-icon-btn",
+                            aria: { label: "Edit enrollment for #{classlist.student&.name}" },
+                            title: "Change section" do %>
+                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                      <% end %>
+                      <%= button_to classlist_path(classlist), method: :delete,
+                            class: "v-icon-btn v-icon-btn--danger",
+                            aria: { label: "Remove #{classlist.student&.name} from section" },
+                            title: "Remove from section",
+                            form: { data: { turbo_confirm: "Remove #{classlist.student&.name} from this section?" } } do %>
+                        <i class="bi bi-trash" aria-hidden="true"></i>
+                      <% end %>
+                    </div>
                   <% end %>
                 </div>
               <% end %>
             </div>
+
+            <% if section %>
+              <div class="v-panel-head" style="border-top: 1px solid var(--border); border-bottom: 0; padding: 12px 20px;">
+                <% if admin? || staff? %>
+                  <%= link_to new_classlist_path(section_id: section.id), class: "v-link" do %>
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                    <span>Enroll</span>
+                  <% end %>
+                <% else %>
+                  <span></span>
+                <% end %>
+
+                <%= link_to section_path(section), class: "v-link" do %>
+                  <span>Open section</span>
+                  <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                <% end %>
+              </div>
+            <% end %>
+          </article>
+        <% end %>
+      </div>
+
+      <div class="v-empty mt-3" data-filter-target="empty" hidden>
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <p class="mb-0">No class lists match your filter.</p>
+      </div>
+    <% else %>
+      <div class="v-empty">
+        <i class="bi bi-list-check" aria-hidden="true"></i>
+        <p>No class lists have been created yet.</p>
+        <% if admin? || staff? %>
+          <%= link_to new_classlist_path, class: "v-btn-primary" do %>
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            <span>Update class list</span>
           <% end %>
-        </div>
+        <% end %>
       </div>
     <% end %>
-  </div>
-<% else %>
-  <div class="glass rounded-4 p-5 text-center text-body-secondary">
-    <i class="bi bi-list-check fs-1 d-block mb-2"></i>
-    No class lists yet.
-  </div>
-<% end %>
+  </section>
+</div>

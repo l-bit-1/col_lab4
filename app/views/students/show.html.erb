@@ -1,186 +1,224 @@
 <% content_for :title, @student.name %>
 
-<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
-  <div>
-    <h1 class="mb-1"><%= @student.name %></h1>
-    <p class="text-muted mb-0">
-      <%= @student.program %> &middot; Year <%= @student.year_level %>
-    </p>
-  </div>
-
-<div class="d-flex flex-wrap gap-2">
-  <% if admin? %>
-    <%= link_to "Edit", edit_student_path(@student), class: "btn btn-secondary" %>
-  <% end %>
-  <% unless current_user.student? %>
-  <%= link_to "Back to Students", students_path, class: "btn btn-outline-secondary" %>
-<% end %>
-  <% if admin? %>
-    <%= button_to "Delete", @student, method: :delete, class: "btn btn-danger",
-                  form: { data: { turbo_confirm: "Delete #{@student.name}?" } } %>
-  <% end %>
-</div>
-</div>
-
-<% if admin? %>
-  <div class="card mb-4">
-    <div class="card-header">Student Login Account</div>
-    <div class="card-body">
-      <% if @student.user.present? %>
-        <p class="mb-1">
-          Account linked:
-          <strong><%= @student.user.email %></strong>
+<section class="v-hero v-hero--compact">
+  <%= render "shared/hero_curves" %>
+  <div class="v-hero__head-row">
+    <div class="d-flex align-items-center gap-3">
+      <span class="v-avatar v-avatar--lg" aria-hidden="true"><%= initials_for(@student.name) %></span>
+      <div>
+        <div class="v-eyebrow"><%= student? ? "My profile" : "Student profile" %></div>
+        <h1><%= @student.name %></h1>
+        <p class="v-hero__sub mt-1">
+          <%= @student.program %> · Year <%= @student.year_level %>
+          <% if @student.department %>
+            · <%= link_to @student.department.name, department_path(@student.department), class: "v-link" %>
+          <% end %>
         </p>
-        <small class="text-muted">
-          Default password for auto-generated accounts: <code><%= StudentAccountGenerator::DEFAULT_PASSWORD %></code>
-        </small>
-      <% else %>
-        <p class="text-muted">
-          Create a login account for this student.
-        </p>
+      </div>
+    </div>
 
-        <%= form_with scope: :user,
-                      url: create_account_student_path(@student),
-                      method: :post do |form| %>
-          <div class="mb-3">
-            <%= form.label :email, class: "form-label" %>
-            <%= form.email_field :email,
-                                 class: "form-control",
-                                 required: true,
-                                 placeholder: "student@myadnu.local" %>
-          </div>
-
-          <div class="mb-3">
-            <%= form.label :password, class: "form-label" %>
-            <%= form.password_field :password,
-                                    class: "form-control",
-                                    required: true,
-                                    minlength: 6,
-                                    placeholder: "Enter the initial password" %>
-          </div>
-
-          <%= form.submit "Create Student Account",
-                          class: "btn btn-primary" %>
+    <div class="d-flex flex-wrap gap-2">
+      <% unless current_user.student? %>
+        <%= link_to students_path, class: "v-btn-secondary" do %>
+          <i class="bi bi-arrow-left" aria-hidden="true"></i>
+          <span>Back to students</span>
+        <% end %>
+      <% end %>
+      <% if admin? %>
+        <%= link_to edit_student_path(@student), class: "v-btn-primary" do %>
+          <i class="bi bi-pencil" aria-hidden="true"></i>
+          <span>Edit</span>
+        <% end %>
+        <%= button_to @student, method: :delete,
+              class: "v-btn-danger",
+              form: { data: { turbo_confirm: "Delete #{@student.name}?" } } do %>
+          <i class="bi bi-trash" aria-hidden="true"></i>
+          <span>Delete</span>
         <% end %>
       <% end %>
     </div>
   </div>
-<% end %>
-<div class="row g-3 mb-4">
-  <div class="col-md-6">
-    <div class="card h-100">
-      <div class="card-header">Student Details</div>
-      <div class="card-body">
+
+  <div class="v-hero-stats" aria-label="Enrollment summary">
+    <div class="v-hero-stat">
+      <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-book"></i></span>
+      <div>
+        <b><%= @student.subjects_count %></b>
+        <span>Subjects</span>
+      </div>
+    </div>
+    <div class="v-hero-stat">
+      <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-layers"></i></span>
+      <div>
+        <b><%= @student.number_of_units %></b>
+        <span>Units</span>
+      </div>
+    </div>
+    <% if admin? || student? %>
+      <div class="v-hero-stat">
+        <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-cash-coin"></i></span>
+        <div>
+          <b><%= number_to_currency @student.tuition_fee, unit: "₱" %></b>
+          <span>Tuition fee</span>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</section>
+
+<section class="v-section">
+  <div class="<%= admin? ? 'v-grid--two' : '' %>">
+    <div class="v-card--static">
+      <div class="v-panel-head">
+        <h3><i class="bi bi-person me-2" aria-hidden="true"></i>Student details</h3>
+      </div>
+      <div class="v-panel-body">
         <%= render @student %>
       </div>
     </div>
-  </div>
 
-  <div class="col-md-6">
-    <div class="card h-100">
-      <div class="card-header">Enrollment Summary</div>
-      <div class="card-body">
-        <div class="row text-center">
-          <div class="col">
-            <div class="fs-3 fw-bold"><%= @student.subjects_count %></div>
-            <div class="small text-muted">Subjects</div>
-          </div>
-          <div class="col border-start">
-            <div class="fs-3 fw-bold"><%= @student.number_of_units %></div>
-            <div class="small text-muted">Units</div>
-          </div>
-          <% if admin? || student? %>
-            <div class="col border-start">
-              <div class="fs-3 fw-bold"><%= number_to_currency @student.tuition_fee, unit: "₱" %></div>
-              <div class="small text-muted">Tuition Fee</div>
-            </div>
+    <% if admin? %>
+      <div class="v-card--static">
+        <div class="v-panel-head">
+          <h3><i class="bi bi-shield-lock me-2" aria-hidden="true"></i>Student login account</h3>
+          <% if @student.user.present? %>
+            <span class="v-chip v-chip--gold">Active</span>
+          <% else %>
+            <span class="v-chip v-chip--muted">Not linked</span>
+          <% end %>
+        </div>
+        <div class="v-panel-body">
+          <% if @student.user.present? %>
+            <dl class="v-kv mb-0">
+              <div class="mb-3">
+                <dt>Account email</dt>
+                <dd><%= @student.user.email %></dd>
+              </div>
+              <div>
+                <dt>Default password for auto-generated accounts</dt>
+                <dd><code><%= StudentAccountGenerator::DEFAULT_PASSWORD %></code></dd>
+              </div>
+            </dl>
+          <% else %>
+            <p class="mb-3" style="color: var(--muted)">Create a login account for this student.</p>
+
+            <%= form_with scope: :user,
+                          url: create_account_student_path(@student),
+                          method: :post do |form| %>
+              <div class="mb-3">
+                <%= form.label :email, class: "form-label" %>
+                <%= form.email_field :email,
+                                     class: "form-control",
+                                     required: true,
+                                     placeholder: "student@myadnu.local" %>
+              </div>
+
+              <div class="mb-3">
+                <%= form.label :password, class: "form-label" %>
+                <%= form.password_field :password,
+                                        class: "form-control",
+                                        required: true,
+                                        minlength: 6,
+                                        placeholder: "Enter the initial password" %>
+              </div>
+
+              <%= form.submit "Create student account", class: "v-btn-primary" %>
+            <% end %>
           <% end %>
         </div>
       </div>
-    </div>
-  </div>
-</div>
-
-<div class="card mb-4">
-  <div class="card-header d-flex justify-content-between align-items-center">
-    <span>Enrolled Subjects</span>
-    <span class="badge text-bg-secondary"><%= @student.classlists.size %></span>
-  </div>
-
-  <% if @student.classlists.any? %>
-    <div class="table-responsive">
-      <table class="table table-striped table-hover align-middle mb-0">
-        <thead>
-          <tr>
-            <th>Subject</th>
-            <th>Section</th>
-            <th>Room</th>
-            <th>Timeslot</th>
-            <th>Teacher</th>
-            <th>Units</th>
-            <% unless current_user.student? %>
-              <th></th>
-            <% end %>
-          </tr>
-        </thead>
-        <tbody>
-          <% @student.classlists.each do |classlist| %>
-            <tr>
-              <td><%= classlist.section.subject.name %></td>
-              <td><%= classlist.section.name %></td>
-              <td><%= classlist.section.room %></td>
-              <td><%= classlist.section.timeslot %></td>
-              <td><%= classlist.section.subject.teacher.name %></td>
-              <td><%= classlist.section.subject.number_of_units %></td>
-              <% unless current_user.student? %>
-                <td class="text-end">
-                  <%= button_to "Drop", classlist_path(classlist, from_student: @student.id),
-                                method: :delete, class: "btn btn-sm btn-outline-danger" %>
-                </td>
-              <% end %>
-            </tr>
-          <% end %>
-        </tbody>
-      </table>
-    </div>
-  <% else %>
-    <div class="card-body text-muted">
-      This student is not enrolled in any subject yet.
-    </div>
-  <% end %>
-</div>
-
-<% unless current_user.student? %>
-<div class="card">
-  <div class="card-header">Enroll in a Section</div>
-  <div class="card-body">
-    <% if @available_sections.any? %>
-      <%# row g-2 align-items-end puts the dropdown and the button on one line. %>
-      <%= form_with(model: @classlist, url: classlists_path, class: "row g-2 align-items-end") do |form| %>
-        <%= form.hidden_field :student_id, value: @student.id %>
-        <%= hidden_field_tag :from_student, @student.id %>
-
-        <div class="col-sm-8">
-          <%= form.label :section_id, "Section", class: "form-label" %>
-          <%= form.collection_select :section_id,
-                                     @available_sections,
-                                     :id,
-                                     :display_name,
-                                     { prompt: "Select a section" },
-                                     { class: "form-select" } %>
-        </div>
-
-        <div class="col-sm-4">
-          <%= form.submit "Enroll", class: "btn btn-primary w-100" %>
-        </div>
-      <% end %>
-    <% else %>
-      <p class="text-muted mb-0">
-        This student is already enrolled in every available section.
-      </p>
     <% end %>
   </div>
-</div>
+</section>
 
+<section class="v-section">
+  <div class="v-section-head">
+    <h2>Enrolled subjects</h2>
+    <span class="v-count"><%= pluralize(@student.classlists.size, "enrollment") %></span>
+  </div>
+
+  <div class="v-card--static">
+    <% if @student.classlists.any? %>
+      <div class="table-responsive">
+        <table class="v-table">
+          <thead>
+            <tr>
+              <th>Subject</th>
+              <th>Section</th>
+              <th>Room</th>
+              <th>Timeslot</th>
+              <th>Teacher</th>
+              <th class="num-col">Units</th>
+              <% unless current_user.student? %>
+                <th class="text-end">Actions</th>
+              <% end %>
+            </tr>
+          </thead>
+          <tbody>
+            <% @student.classlists.each do |classlist| %>
+              <tr>
+                <td class="fw-semibold"><%= classlist.section.subject.name %></td>
+                <td>
+                  <%= link_to classlist.section.name, section_path(classlist.section), class: "v-link" %>
+                </td>
+                <td><%= classlist.section.room.presence || "—" %></td>
+                <td><%= classlist.section.timeslot.presence || "—" %></td>
+                <td><%= classlist.section.subject.teacher.name %></td>
+                <td class="num-col"><%= classlist.section.subject.number_of_units %></td>
+                <% unless current_user.student? %>
+                  <td class="text-end">
+                    <%= button_to "Drop", classlist_path(classlist, from_student: @student.id),
+                                  method: :delete,
+                                  class: "v-btn-danger",
+                                  style: "height: 36px; padding: 0 14px; font-size: 13px;",
+                                  form: { data: { turbo_confirm: "Drop #{classlist.section.subject.name} (#{classlist.section.name})?" } } %>
+                  </td>
+                <% end %>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <div class="v-panel-body" style="color: var(--muted)">
+        This student is not enrolled in any subject yet.
+      </div>
+    <% end %>
+  </div>
+</section>
+
+<% unless current_user.student? %>
+  <section class="v-section">
+    <div class="v-card--static">
+      <div class="v-panel-head">
+        <h3><i class="bi bi-plus-circle me-2" aria-hidden="true"></i>Enroll in a section</h3>
+      </div>
+      <div class="v-panel-body">
+        <% if @available_sections.any? %>
+          <%= form_with(model: @classlist, url: classlists_path, class: "row g-3 align-items-end") do |form| %>
+            <%= form.hidden_field :student_id, value: @student.id %>
+            <%= hidden_field_tag :from_student, @student.id %>
+
+            <div class="col-md-8">
+              <%= form.label :section_id, "Section", class: "form-label" %>
+              <%= form.collection_select :section_id,
+                                         @available_sections,
+                                         :id,
+                                         :display_name,
+                                         { prompt: "Select a section" },
+                                         { class: "form-select" } %>
+            </div>
+
+            <div class="col-md-4">
+              <%= form.submit "Enroll student", class: "v-btn-primary w-100" %>
+            </div>
+          <% end %>
+        <% else %>
+          <p class="mb-0" style="color: var(--muted)">
+            This student is already enrolled in every available section.
+          </p>
+        <% end %>
+      </div>
+    </div>
+  </section>
 <% end %>
-

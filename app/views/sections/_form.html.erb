@@ -1,11 +1,11 @@
 <%= form_with model: section do |form| %>
   <% if section.errors.any? %>
-    <div class="alert alert-danger">
-      <h5 class="alert-heading h6 fw-bold mb-2">
+    <div class="v-alert-error" role="alert">
+      <h2>
         <%= pluralize(section.errors.count, "error") %>
         prohibited this section from being saved:
-      </h5>
-      <ul class="mb-0">
+      </h2>
+      <ul>
         <% section.errors.each do |error| %>
           <li><%= error.full_message %></li>
         <% end %>
@@ -15,12 +15,12 @@
 
   <div class="row g-3 mb-3">
     <div class="col-md-5">
-      <%= form.label :name, "Section name", class: "form-label fw-semibold" %>
+      <%= form.label :name, "Section name", class: "form-label" %>
       <%= form.text_field :name, class: "form-control", placeholder: "e.g. DSA-A", required: true %>
     </div>
 
     <div class="col-md-7">
-      <%= form.label :subject_id, "Subject", class: "form-label fw-semibold" %>
+      <%= form.label :subject_id, "Subject", class: "form-label" %>
       <%= form.collection_select :subject_id,
             Subject.order(:name), :id, :name,
             { prompt: "Select a subject" },
@@ -30,18 +30,18 @@
 
   <div class="row g-3 mb-4">
     <div class="col-md-6">
-      <%= form.label :room, "Room", class: "form-label fw-semibold" %>
+      <%= form.label :room, "Room", class: "form-label" %>
       <%= form.text_field :room, class: "form-control", placeholder: "e.g. Room 101" %>
     </div>
 
     <div class="col-md-6">
-      <%= form.label :timeslot, "Timeslot", class: "form-label fw-semibold" %>
+      <%= form.label :timeslot, "Timeslot", class: "form-label" %>
       <%= form.text_field :timeslot, class: "form-control", placeholder: "e.g. MWF 9:00-10:00" %>
     </div>
   </div>
 
-  <div class="d-flex flex-wrap gap-2 pt-3 border-top">
-    <%= form.submit section.persisted? ? "Save changes" : "Create section", class: "btn btn-primary" %>
-    <%= link_to "Cancel", section.persisted? ? section : sections_path, class: "btn btn-outline-secondary" %>
+  <div class="d-flex flex-wrap gap-2 pt-3" style="border-top: 1px solid var(--border)">
+    <%= form.submit section.persisted? ? "Save changes" : "Create section", class: "v-btn-primary" %>
+    <%= link_to "Cancel", section.persisted? ? section : sections_path, class: "v-btn-secondary" %>
   </div>
 <% end %>

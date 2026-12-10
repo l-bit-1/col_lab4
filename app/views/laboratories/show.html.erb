@@ -1,60 +1,93 @@
 <% content_for :title, @laboratory.name %>
 <% department = @laboratory.department %>
 
-<div class="page-header glass rounded-4 p-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
-  <div class="d-flex align-items-center gap-3">
-    <i class="bi bi-pc-display fs-1 text-navy"></i>
+<section class="v-hero v-hero--compact">
+  <%= render "shared/hero_curves" %>
+  <div class="v-hero__head-row">
     <div>
-      <h1 class="h3 fw-bold mb-1"><%= @laboratory.name %></h1>
-      <p class="text-body-secondary mb-0">
-        <i class="bi bi-geo-alt"></i>
-        <%= @laboratory.location.presence || "No location set" %>
-      </p>
-    </div>
-  </div>
-
-  <div class="d-flex flex-wrap gap-2">
-    <%= link_to laboratories_path, class: "btn btn-outline-secondary" do %>
-      <i class="bi bi-arrow-left me-1"></i>Back
-    <% end %>
-    <% if admin? %>
-      <%= link_to edit_laboratory_path(@laboratory), class: "btn btn-primary" do %>
-        <i class="bi bi-pencil me-1"></i>Edit
+      <div class="v-eyebrow">Laboratory</div>
+      <h1><%= @laboratory.name %></h1>
+      <% if @laboratory.location.present? %>
+        <div class="v-meta mt-2">
+          <i class="bi bi-geo-alt" aria-hidden="true"></i>
+          <span><%= @laboratory.location %></span>
+        </div>
+      <% else %>
+        <div class="v-meta v-meta--warn mt-2">
+          <i class="bi bi-geo-alt" aria-hidden="true"></i>
+          <span>No location set</span>
+          <% if admin? %>
+            <%= link_to "Add location", edit_laboratory_path(@laboratory) %>
+          <% end %>
+        </div>
       <% end %>
-      <%= button_to laboratory_path(@laboratory), method: :delete,
-            class: "btn btn-outline-danger", form_class: "d-inline",
-            form: { data: { turbo_confirm: "Delete #{@laboratory.name}? This cannot be undone." } } do %>
-        <i class="bi bi-trash me-1"></i>Delete
-      <% end %>
-    <% end %>
-  </div>
-</div>
-
-<div class="row g-3 mb-4">
-  <div class="col-md-6">
-    <div class="card h-100">
-      <div class="card-body">
-        <h2 class="h5 mb-3"><i class="bi bi-pc-display text-navy me-2"></i>Laboratory</h2>
-        <ul class="list-unstyled mb-0 d-grid gap-1">
-          <li><strong>Name:</strong> <%= @laboratory.name %></li>
-          <li><strong>Location:</strong> <%= @laboratory.location.presence || "No location set" %></li>
-        </ul>
-      </div>
     </div>
-  </div>
 
-  <div class="col-md-6">
-    <div class="card h-100">
-      <div class="card-body">
-        <h2 class="h5 mb-3"><i class="bi bi-building text-navy me-2"></i>Department</h2>
-        <ul class="list-unstyled mb-0 d-grid gap-1">
-          <li><strong>Name:</strong> <%= department&.name || "Not assigned" %></li>
-          <li><strong>Location:</strong> <%= department&.location.presence || "No location set" %></li>
-        </ul>
-        <% if department %>
-          <%= link_to "View department", department_path(department), class: "btn btn-sm btn-outline-secondary mt-3" %>
+    <div class="d-flex flex-wrap gap-2">
+      <%= link_to laboratories_path, class: "v-btn-secondary" do %>
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+        <span>Back</span>
+      <% end %>
+      <% if admin? %>
+        <%= link_to edit_laboratory_path(@laboratory), class: "v-btn-primary" do %>
+          <i class="bi bi-pencil" aria-hidden="true"></i>
+          <span>Edit</span>
         <% end %>
-      </div>
+        <%= button_to laboratory_path(@laboratory), method: :delete,
+              class: "v-btn-danger",
+              form: { data: { turbo_confirm: "Delete #{@laboratory.name}? This cannot be undone." } } do %>
+          <i class="bi bi-trash" aria-hidden="true"></i>
+          <span>Delete</span>
+        <% end %>
+      <% end %>
     </div>
   </div>
-</div>
+</section>
+
+<section class="v-section">
+  <div class="v-grid--two">
+    <div class="v-card--static">
+      <div class="v-panel-head">
+        <h3><i class="bi bi-pc-display me-2" aria-hidden="true"></i>Laboratory</h3>
+      </div>
+      <div class="v-panel-body">
+        <dl class="v-kv-grid v-kv mb-0">
+          <div>
+            <dt>Name</dt>
+            <dd><%= @laboratory.name %></dd>
+          </div>
+          <div>
+            <dt>Location</dt>
+            <dd><%= @laboratory.location.presence || "No location set" %></dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="v-card--static d-flex flex-column">
+      <div class="v-panel-head">
+        <h3><i class="bi bi-building me-2" aria-hidden="true"></i>Department</h3>
+      </div>
+      <div class="v-panel-body flex-grow-1">
+        <dl class="v-kv-grid v-kv mb-0">
+          <div>
+            <dt>Name</dt>
+            <dd><%= department&.name || "Not assigned" %></dd>
+          </div>
+          <div>
+            <dt>Location</dt>
+            <dd><%= department&.location.presence || "No location set" %></dd>
+          </div>
+        </dl>
+      </div>
+      <% if department %>
+        <div class="v-panel-head" style="border-top: 1px solid var(--border); border-bottom: 0; justify-content: flex-end;">
+          <%= link_to department_path(department), class: "v-link" do %>
+            <span>Open department</span>
+            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</section>

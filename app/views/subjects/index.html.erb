@@ -1,68 +1,195 @@
 <% content_for :title, "Subjects" %>
+<% units = @subjects.sum { |s| s.number_of_units.to_i } %>
+<% section_count_for = ->(s) { student? ? s.sections.count { |sec| @enrolled_section_ids.include?(sec.id) } : s.sections.size } %>
+<% total_sections = @subjects.sum { |s| section_count_for.call(s) } %>
+<% teachers_involved = @subjects.map(&:teacher_id).compact.uniq.size %>
 
+<div data-controller="filter"
+     data-filter-singular-value="subject"
+     data-filter-plural-value="subjects"
+     data-filter-storage-key-value="subjects">
+  <section class="v-hero">
+    <%= render "shared/hero_curves" %>
+    <div>
+      <div class="v-eyebrow">Ateneo de Naga University</div>
+      <h1>Subjects</h1>
+      <p class="v-hero__sub">What is taught and who teaches it.</p>
 
-<%= render "shared/page_header",
-      title: "Subjects",
-      subtitle: "What is taught and who teaches it.",
-      new_path: new_subject_path,
-      new_label: "New subject" %>
+      <div class="v-search">
+        <i class="bi bi-search v-search__icon" aria-hidden="true"></i>
+        <input type="search"
+               aria-label="Filter subjects"
+               placeholder="Filter subjects or teachers…"
+               autocomplete="off"
+               data-filter-target="input"
+               data-action="input->filter#filter">
+        <kbd>/</kbd>
+      </div>
 
-<% if @subjects.any? %>
-  <%# Summary strip %>
-  <% units = @subjects.sum { |s| s.number_of_units.to_i } %>
-  <% section_count_for = ->(s) { student? ? s.sections.count { |sec| @enrolled_section_ids.include?(sec.id) } : s.sections.size } %>
-  <div class="card-grid card-grid--compact mb-4">
-    <% [
-      ["bi-book",         @subjects.size,                                    "Subjects"],
-      ["bi-layers",       units,                                             "Total units"],
-      ["bi-person-badge", @subjects.map(&:teacher_id).compact.uniq.size,     "Teachers involved"],
-      ["bi-collection",   @subjects.sum { |s| section_count_for.call(s) },   "Sections"]
-    ].each do |icon, value, label| %>
-      <div class="card">
-        <div class="card-body d-flex align-items-center gap-3 py-3">
-          <i class="bi <%= icon %> fs-3 text-navy"></i>
-          <div>
-            <div class="fs-4 fw-bold lh-1"><%= value %></div>
-            <small class="text-body-secondary"><%= label %></small>
-          </div>
+      <div class="v-actions">
+        <% if admin? %>
+          <%= link_to new_subject_path, class: "v-btn-primary" do %>
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            <span>New subject</span>
+          <% end %>
+        <% end %>
+
+        <div class="v-seg" role="group" aria-label="View mode">
+          <button class="is-active"
+                  type="button"
+                  aria-label="Card view"
+                  aria-pressed="true"
+                  data-filter-target="cardBtn"
+                  data-action="filter#setCards">
+            <i class="bi bi-grid" aria-hidden="true"></i>
+          </button>
+          <button type="button"
+                  aria-label="List view"
+                  aria-pressed="false"
+                  data-filter-target="listBtn"
+                  data-action="filter#setList">
+            <i class="bi bi-list" aria-hidden="true"></i>
+          </button>
         </div>
       </div>
-    <% end %>
-  </div>
+    </div>
 
-  <%# Subject cards %>
-  <div id="subjects" class="card-grid mb-4">
-    <% @subjects.each do |subject| %>
-      <div class="card stat-card h-100 position-relative">
-        <div class="card-body">
-          <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
-            <h2 class="h5 mb-0">
-              <%= link_to subject.name, subject_path(subject),
-                    class: "stretched-link text-decoration-none text-body" %>
-            </h2>
-            <i class="bi bi-book text-navy fs-4"></i>
-          </div>
+    <div class="v-hero__photo">
+      <%= image_tag "ateneo_de_naga.jpg", alt: "Ateneo de Naga University campus" %>
+    </div>
 
-          <ul class="list-unstyled small text-body-secondary mb-3 d-grid gap-1">
-            <li>
-              <i class="bi bi-person-badge me-2"></i>
-              <%= subject.teacher&.name || "No teacher assigned" %>
-            </li>
-            <% if subject.respond_to?(:number_of_units) && subject.number_of_units.present? %>
-              <li><i class="bi bi-layers me-2"></i><%= subject.number_of_units %> units</li>
-            <% end %>
-          </ul>
-
-          <span class="badge text-bg-light border">
-            <%= pluralize(section_count_for.call(subject), "section") %>
-          </span>
+    <div class="v-hero-stats" aria-label="At a glance">
+      <div class="v-hero-stat">
+        <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-book"></i></span>
+        <div>
+          <b><%= @subjects.size %></b>
+          <span>Subjects</span>
         </div>
       </div>
+      <div class="v-hero-stat">
+        <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-layers"></i></span>
+        <div>
+          <b><%= units %></b>
+          <span>Total units</span>
+        </div>
+      </div>
+      <div class="v-hero-stat">
+        <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-person-badge"></i></span>
+        <div>
+          <b><%= teachers_involved %></b>
+          <span>Teachers involved</span>
+        </div>
+      </div>
+      <div class="v-hero-stat">
+        <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-collection"></i></span>
+        <div>
+          <b><%= total_sections %></b>
+          <span>Sections</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="v-section">
+    <div class="v-section-head">
+      <h2>All subjects</h2>
+      <span class="v-count" data-filter-target="count"><%= pluralize(@subjects.size, "subject") %></span>
+    </div>
+
+    <% if @subjects.any? %>
+      <div id="subjects" class="v-grid--entity" data-filter-target="grid">
+        <% @subjects.each do |subject| %>
+          <% sec_count = section_count_for.call(subject) %>
+          <article class="v-card"
+                   data-filter-target="item"
+                   data-filter-text="<%= [subject.name, subject.teacher&.name].compact.join(' ') %>">
+            <div class="v-card__head">
+              <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-book"></i></span>
+
+              <% if admin? %>
+                <div class="dropdown">
+                  <button class="v-kebab"
+                          type="button"
+                          data-bs-toggle="dropdown"
+                          aria-expanded="false"
+                          aria-label="More actions for <%= subject.name %>">
+                    <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
+                  </button>
+                  <ul class="dropdown-menu dropdown-menu-end v-dropdown">
+                    <li>
+                      <%= link_to edit_subject_path(subject), class: "dropdown-item" do %>
+                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                        <span>Edit subject</span>
+                      <% end %>
+                    </li>
+                    <li>
+                      <%= button_to subject_path(subject), method: :delete,
+                            class: "dropdown-item text-danger",
+                            form: { data: { turbo_confirm: "Delete #{subject.name}? Its sections and enrollments will be removed too." } } do %>
+                        <i class="bi bi-trash" aria-hidden="true"></i>
+                        <span>Delete</span>
+                      <% end %>
+                    </li>
+                  </ul>
+                </div>
+              <% end %>
+            </div>
+
+            <div class="v-entity-body">
+              <h3 class="v-entity-name"><%= subject.name %></h3>
+
+              <% if subject.teacher.present? %>
+                <div class="v-meta">
+                  <i class="bi bi-person-badge" aria-hidden="true"></i>
+                  <span><%= subject.teacher.name %></span>
+                </div>
+              <% else %>
+                <div class="v-meta v-meta--warn">
+                  <i class="bi bi-person-badge" aria-hidden="true"></i>
+                  <span>No teacher assigned</span>
+                  <% if admin? %>
+                    <%= link_to "Assign teacher", edit_subject_path(subject) %>
+                  <% end %>
+                </div>
+              <% end %>
+            </div>
+
+            <div class="v-entity-stats">
+              <div>
+                <b><%= subject.number_of_units.to_i %></b>
+                <span><%= subject.number_of_units.to_i == 1 ? "Unit" : "Units" %></span>
+              </div>
+              <div>
+                <b><%= sec_count %></b>
+                <span><%= sec_count == 1 ? "Section" : "Sections" %></span>
+              </div>
+            </div>
+
+            <div class="v-card__foot">
+              <%= link_to subject_path(subject), class: "v-link" do %>
+                <span>Open subject</span>
+                <i class="bi bi-arrow-right" aria-hidden="true"></i>
+              <% end %>
+            </div>
+          </article>
+        <% end %>
+      </div>
+
+      <div class="v-empty mt-3" data-filter-target="empty" hidden>
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <p class="mb-0">No subjects match your filter.</p>
+      </div>
+    <% else %>
+      <div class="v-empty">
+        <i class="bi bi-book" aria-hidden="true"></i>
+        <p>No subjects have been added yet.</p>
+        <% if admin? %>
+          <%= link_to new_subject_path, class: "v-btn-primary" do %>
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            <span>New subject</span>
+          <% end %>
+        <% end %>
+      </div>
     <% end %>
-  </div>
-<% else %>
-  <div class="glass rounded-4 p-5 text-center text-body-secondary">
-    <i class="bi bi-book fs-1 d-block mb-2"></i>
-    No subjects yet.
-  </div>
-<% end %>
+  </section>
+</div>

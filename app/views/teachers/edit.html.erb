@@ -1,28 +1,17 @@
 <% content_for :title, "Edit #{@teacher.name}" %>
 
-<div class="page-header glass rounded-4 p-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
-  <div class="d-flex align-items-center gap-3">
-    <span class="avatar-chip" style="width: 48px; height: 48px; font-size: 1.2rem;">
-      <%= @teacher.name.to_s.first.to_s.upcase %>
-    </span>
-    <div>
-      <h1 class="h3 fw-bold mb-0">Edit teacher</h1>
-      <p class="text-body-secondary mb-0">Update details for <%= @teacher.name %>.</p>
-    </div>
-  </div>
+<%= render "shared/page_header",
+      eyebrow: "Teachers",
+      title: "Edit teacher",
+      subtitle: "Update faculty details for #{@teacher.name}.",
+      back_path: teachers_path,
+      back_label: "All teachers",
+      secondary_path: @teacher,
+      secondary_label: "View teacher",
+      secondary_icon: "bi-person-badge" %>
 
-  <div class="d-flex flex-wrap gap-2">
-    <%= link_to @teacher, class: "btn btn-outline-secondary" do %>
-      <i class="bi bi-eye me-1"></i>View
-    <% end %>
-    <%= link_to teachers_path, class: "btn btn-outline-secondary" do %>
-      <i class="bi bi-arrow-left me-1"></i>Back
-    <% end %>
-  </div>
-</div>
-
-<div class="card form-panel mb-4">
-  <div class="card-body p-4">
+<section class="v-section">
+  <div class="v-form-card">
     <%= render "form", teacher: @teacher %>
   </div>
-</div>
+</section>

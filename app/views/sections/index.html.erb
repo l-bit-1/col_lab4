@@ -1,43 +1,198 @@
 <% content_for :title, "Sections" %>
+<% subject_count = @sections.map(&:subject_id).compact.uniq.size %>
+<% total_enrolled = @sections.sum { |s| s.classlists.size } %>
 
+<div data-controller="filter"
+     data-filter-singular-value="section"
+     data-filter-plural-value="sections"
+     data-filter-storage-key-value="sections">
+  <section class="v-hero">
+    <%= render "shared/hero_curves" %>
+    <div>
+      <div class="v-eyebrow">Ateneo de Naga University</div>
+      <h1>Sections</h1>
+      <p class="v-hero__sub">Rooms, schedules, and who teaches what.</p>
 
-<%= render "shared/page_header",
-      title: "Sections",
-      subtitle: "Rooms, schedules, and who teaches what.",
-      new_path: new_section_path,
-      new_label: "New section" %>
+      <div class="v-search">
+        <i class="bi bi-search v-search__icon" aria-hidden="true"></i>
+        <input type="search"
+               aria-label="Filter sections"
+               placeholder="Filter by section, subject, room, or teacher…"
+               autocomplete="off"
+               data-filter-target="input"
+               data-action="input->filter#filter">
+        <kbd>/</kbd>
+      </div>
 
-<% if @sections.any? %>
-  <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3 mb-4">
-    <% @sections.each do |section| %>
-      <div class="col">
-        <div class="card stat-card h-100 position-relative">
-          <div class="card-body">
-            <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
-              <h2 class="h5 mb-0">
-                <%= link_to section.name, section_path(section),
-                      class: "stretched-link text-decoration-none text-body" %>
-              </h2>
-              <i class="bi bi-collection text-navy fs-4"></i>
-            </div>
+      <div class="v-actions">
+        <% if admin? %>
+          <%= link_to new_section_path, class: "v-btn-primary" do %>
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            <span>New section</span>
+          <% end %>
+        <% end %>
 
-            <p class="fw-semibold mb-3">
-              <%= section.subject&.name || "No subject" %>
-            </p>
-
-            <ul class="list-unstyled small text-body-secondary mb-0 d-grid gap-1">
-              <li><i class="bi bi-person-badge me-2"></i><%= section.subject&.teacher&.name || "No teacher assigned" %></li>
-              <li><i class="bi bi-door-open me-2"></i><%= section.room.presence || "No room" %></li>
-              <li><i class="bi bi-clock me-2"></i><%= section.timeslot.presence || "No timeslot" %></li>
-            </ul>
-          </div>
+        <div class="v-seg" role="group" aria-label="View mode">
+          <button class="is-active"
+                  type="button"
+                  aria-label="Card view"
+                  aria-pressed="true"
+                  data-filter-target="cardBtn"
+                  data-action="filter#setCards">
+            <i class="bi bi-grid" aria-hidden="true"></i>
+          </button>
+          <button type="button"
+                  aria-label="List view"
+                  aria-pressed="false"
+                  data-filter-target="listBtn"
+                  data-action="filter#setList">
+            <i class="bi bi-list" aria-hidden="true"></i>
+          </button>
         </div>
       </div>
+    </div>
+
+    <div class="v-hero__photo">
+      <%= image_tag "ateneo_de_naga.jpg", alt: "Ateneo de Naga University campus" %>
+    </div>
+
+    <div class="v-hero-stats" aria-label="At a glance">
+      <div class="v-hero-stat">
+        <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-collection"></i></span>
+        <div>
+          <b><%= @sections.size %></b>
+          <span><%= @sections.size == 1 ? "Section" : "Sections" %></span>
+        </div>
+      </div>
+      <div class="v-hero-stat">
+        <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-book"></i></span>
+        <div>
+          <b><%= subject_count %></b>
+          <span><%= subject_count == 1 ? "Subject" : "Subjects" %></span>
+        </div>
+      </div>
+      <div class="v-hero-stat">
+        <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-people"></i></span>
+        <div>
+          <b><%= total_enrolled %></b>
+          <span>Enrollments</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="v-section">
+    <div class="v-section-head">
+      <h2>All sections</h2>
+      <span class="v-count" data-filter-target="count"><%= pluralize(@sections.size, "section") %></span>
+    </div>
+
+    <% if @sections.any? %>
+      <div id="sections" class="v-grid--entity" data-filter-target="grid">
+        <% @sections.each do |section| %>
+          <article class="v-card"
+                   data-filter-target="item"
+                   data-filter-text="<%= [section.name, section.subject&.name, section.subject&.teacher&.name, section.room, section.timeslot].compact.join(' ') %>">
+            <div class="v-card__head">
+              <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-collection"></i></span>
+
+              <% if admin? %>
+                <div class="dropdown">
+                  <button class="v-kebab"
+                          type="button"
+                          data-bs-toggle="dropdown"
+                          aria-expanded="false"
+                          aria-label="More actions for <%= section.name %>">
+                    <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
+                  </button>
+                  <ul class="dropdown-menu dropdown-menu-end v-dropdown">
+                    <li>
+                      <%= link_to edit_section_path(section), class: "dropdown-item" do %>
+                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                        <span>Edit section</span>
+                      <% end %>
+                    </li>
+                    <li>
+                      <%= button_to section_path(section), method: :delete,
+                            class: "dropdown-item text-danger",
+                            form: { data: { turbo_confirm: "Delete #{section.name}? Its enrollments will be removed too." } } do %>
+                        <i class="bi bi-trash" aria-hidden="true"></i>
+                        <span>Delete</span>
+                      <% end %>
+                    </li>
+                  </ul>
+                </div>
+              <% end %>
+            </div>
+
+            <div class="v-entity-body">
+              <h3 class="v-entity-name"><%= section.name %></h3>
+
+              <div class="v-meta">
+                <i class="bi bi-book" aria-hidden="true"></i>
+                <span><%= section.subject&.name || "No subject" %></span>
+              </div>
+
+              <div class="v-meta">
+                <i class="bi bi-person-badge" aria-hidden="true"></i>
+                <span><%= section.subject&.teacher&.name || "No teacher assigned" %></span>
+              </div>
+
+              <% if section.room.blank? || section.timeslot.blank? %>
+                <div class="v-meta v-meta--warn">
+                  <i class="bi bi-clock" aria-hidden="true"></i>
+                  <span><%= [section.room.presence || "No room", section.timeslot.presence || "No timeslot"].join(" · ") %></span>
+                  <% if admin? %>
+                    <%= link_to "Set schedule", edit_section_path(section) %>
+                  <% end %>
+                </div>
+              <% else %>
+                <div class="v-meta">
+                  <i class="bi bi-door-open" aria-hidden="true"></i>
+                  <span><%= section.room %></span>
+                  <span>·</span>
+                  <i class="bi bi-clock" aria-hidden="true"></i>
+                  <span><%= section.timeslot %></span>
+                </div>
+              <% end %>
+            </div>
+
+            <div class="v-entity-stats">
+              <div>
+                <b><%= section.classlists.size %></b>
+                <span><%= section.classlists.size == 1 ? "Student" : "Students" %></span>
+              </div>
+              <div>
+                <b><%= section.subject&.number_of_units.to_i %></b>
+                <span><%= section.subject&.number_of_units.to_i == 1 ? "Unit" : "Units" %></span>
+              </div>
+            </div>
+
+            <div class="v-card__foot">
+              <%= link_to section_path(section), class: "v-link" do %>
+                <span>Open section</span>
+                <i class="bi bi-arrow-right" aria-hidden="true"></i>
+              <% end %>
+            </div>
+          </article>
+        <% end %>
+      </div>
+
+      <div class="v-empty mt-3" data-filter-target="empty" hidden>
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <p class="mb-0">No sections match your filter.</p>
+      </div>
+    <% else %>
+      <div class="v-empty">
+        <i class="bi bi-collection" aria-hidden="true"></i>
+        <p>No sections have been added yet.</p>
+        <% if admin? %>
+          <%= link_to new_section_path, class: "v-btn-primary" do %>
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            <span>New section</span>
+          <% end %>
+        <% end %>
+      </div>
     <% end %>
-  </div>
-<% else %>
-  <div class="glass rounded-4 p-5 text-center text-body-secondary">
-    <i class="bi bi-collection fs-1 d-block mb-2"></i>
-    No sections yet.
-  </div>
-<% end %>
+  </section>
+</div>

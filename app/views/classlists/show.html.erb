@@ -2,75 +2,117 @@
 <% student = @classlist.student %>
 <% section = @classlist.section %>
 
-<div class="page-header glass rounded-4 p-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
-  <div class="d-flex align-items-center gap-3">
-    <span class="avatar-chip" style="width: 56px; height: 56px; font-size: 1.4rem;">
-      <%= student&.name.to_s.first.to_s.upcase %>
-    </span>
-    <div>
-      <h1 class="h4 fw-bold mb-0"><%= student&.name || "Unknown student" %></h1>
-      <p class="text-body-secondary mb-0">
-        Enrolled in <%= section&.subject&.name || "no subject" %> - <%= section&.name || "no section" %>
-      </p>
-    </div>
-  </div>
-
-  <div class="d-flex flex-wrap gap-2">
-    <%= link_to classlists_path, class: "btn btn-outline-secondary" do %>
-      <i class="bi bi-arrow-left me-1"></i>Back
-    <% end %>
-    <% unless current_user.student? %>
-      <%= link_to edit_classlist_path(@classlist), class: "btn btn-primary" do %>
-        <i class="bi bi-pencil-square me-1"></i>Change section
-      <% end %>
-    <% end %>
-    <% if admin? && student %>
-      <%= link_to edit_student_path(student), class: "btn btn-outline-secondary" do %>
-        <i class="bi bi-person-gear me-1"></i>Edit student
-      <% end %>
-    <% end %>
-    <% unless current_user.student? %>
-      <%= button_to classlist_path(@classlist), method: :delete,
-            class: "btn btn-outline-danger",
-            form: { data: { turbo_confirm: "Remove #{student&.name} from this section?" } } do %>
-        <i class="bi bi-trash me-1"></i>Remove
-      <% end %>
-    <% end %>
-  </div>
-</div>
-
-<div class="row g-3 mb-4">
-  <div class="col-md-6">
-    <div class="card h-100">
-      <div class="card-body">
-        <h2 class="h5 mb-3"><i class="bi bi-person text-navy me-2"></i>Student</h2>
-        <ul class="list-unstyled mb-0 d-grid gap-1">
-          <li><strong>Name:</strong> <%= student&.name %></li>
-          <li><strong>Program:</strong> <%= student&.program %></li>
-          <li><strong>Year level:</strong> <%= student&.year_level %></li>
-        </ul>
-        <% if student %>
-          <%= link_to "View student", student_path(student), class: "btn btn-sm btn-outline-secondary mt-3" %>
-        <% end %>
+<section class="v-hero v-hero--compact">
+  <%= render "shared/hero_curves" %>
+  <div class="v-hero__head-row">
+    <div class="d-flex align-items-center gap-3">
+      <span class="v-avatar v-avatar--lg" aria-hidden="true"><%= initials_for(student&.name) %></span>
+      <div>
+        <div class="v-eyebrow">Enrollment record</div>
+        <h1><%= student&.name || "Unknown student" %></h1>
+        <p class="v-hero__sub mt-1">
+          Enrolled in <%= section&.subject&.name || "no subject" %> · <%= section&.name || "no section" %>
+        </p>
       </div>
     </div>
-  </div>
 
-  <div class="col-md-6">
-    <div class="card h-100">
-      <div class="card-body">
-        <h2 class="h5 mb-3"><i class="bi bi-collection text-navy me-2"></i>Section</h2>
-        <ul class="list-unstyled mb-0 d-grid gap-1">
-          <li><strong>Subject:</strong> <%= section&.subject&.name %></li>
-          <li><strong>Section:</strong> <%= section&.name %></li>
-          <li><strong>Teacher:</strong> <%= section&.subject&.teacher&.name || "Not assigned" %></li>
-          <li><strong>Room:</strong> <%= section&.room %></li>
-          <li><strong>Timeslot:</strong> <%= section&.timeslot %></li>
-        </ul>
-        <% if section %>
-          <%= link_to "View section", section_path(section), class: "btn btn-sm btn-outline-secondary mt-3" %>
+    <div class="d-flex flex-wrap gap-2">
+      <%= link_to classlists_path, class: "v-btn-secondary" do %>
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+        <span>Back</span>
+      <% end %>
+      <% unless current_user.student? %>
+        <%= link_to edit_classlist_path(@classlist), class: "v-btn-primary" do %>
+          <i class="bi bi-pencil-square" aria-hidden="true"></i>
+          <span>Change section</span>
         <% end %>
-      </div>
+      <% end %>
+      <% if admin? && student %>
+        <%= link_to edit_student_path(student), class: "v-btn-secondary" do %>
+          <i class="bi bi-person-gear" aria-hidden="true"></i>
+          <span>Edit student</span>
+        <% end %>
+      <% end %>
+      <% unless current_user.student? %>
+        <%= button_to classlist_path(@classlist), method: :delete,
+              class: "v-btn-danger",
+              form: { data: { turbo_confirm: "Remove #{student&.name} from this section?" } } do %>
+          <i class="bi bi-trash" aria-hidden="true"></i>
+          <span>Remove</span>
+        <% end %>
+      <% end %>
     </div>
   </div>
-</div>
+</section>
+
+<section class="v-section">
+  <div class="v-grid--two">
+    <div class="v-card--static d-flex flex-column">
+      <div class="v-panel-head">
+        <h3><i class="bi bi-person me-2" aria-hidden="true"></i>Student</h3>
+      </div>
+      <div class="v-panel-body flex-grow-1">
+        <dl class="v-kv-grid v-kv mb-0">
+          <div>
+            <dt>Name</dt>
+            <dd><%= student&.name || "—" %></dd>
+          </div>
+          <div>
+            <dt>Program</dt>
+            <dd><%= student&.program || "—" %></dd>
+          </div>
+          <div>
+            <dt>Year level</dt>
+            <dd><%= student&.year_level ? "Year #{student.year_level}" : "—" %></dd>
+          </div>
+        </dl>
+      </div>
+      <% if student %>
+        <div class="v-panel-head" style="border-top: 1px solid var(--border); border-bottom: 0; justify-content: flex-end;">
+          <%= link_to student_path(student), class: "v-link" do %>
+            <span>Open student</span>
+            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="v-card--static d-flex flex-column">
+      <div class="v-panel-head">
+        <h3><i class="bi bi-collection me-2" aria-hidden="true"></i>Section</h3>
+      </div>
+      <div class="v-panel-body flex-grow-1">
+        <dl class="v-kv-grid v-kv mb-0">
+          <div>
+            <dt>Subject</dt>
+            <dd><%= section&.subject&.name || "—" %></dd>
+          </div>
+          <div>
+            <dt>Section</dt>
+            <dd><%= section&.name || "—" %></dd>
+          </div>
+          <div>
+            <dt>Teacher</dt>
+            <dd><%= section&.subject&.teacher&.name || "Not assigned" %></dd>
+          </div>
+          <div>
+            <dt>Room</dt>
+            <dd><%= section&.room.presence || "Not set" %></dd>
+          </div>
+          <div>
+            <dt>Timeslot</dt>
+            <dd><%= section&.timeslot.presence || "Not set" %></dd>
+          </div>
+        </dl>
+      </div>
+      <% if section %>
+        <div class="v-panel-head" style="border-top: 1px solid var(--border); border-bottom: 0; justify-content: flex-end;">
+          <%= link_to section_path(section), class: "v-link" do %>
+            <span>Open section</span>
+            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</section>

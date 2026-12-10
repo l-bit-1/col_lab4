@@ -109,8 +109,14 @@ export default class extends Controller {
 
   setCurrent(link) {
     this.current = link
-    this.element.querySelectorAll("a.active").forEach((a) => a.classList.remove("active"))
-    if (link) link.classList.add("active")
+    this.element.querySelectorAll("a.active").forEach((a) => {
+      a.classList.remove("active")
+      a.removeAttribute("aria-current")
+    })
+    if (link) {
+      link.classList.add("active")
+      link.setAttribute("aria-current", "page")
+    }
     this.place(link)
   }
 
