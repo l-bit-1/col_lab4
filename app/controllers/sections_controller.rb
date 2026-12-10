@@ -9,9 +9,9 @@ class SectionsController < ApplicationController
   def index
     @sections =
       if current_user.student?
-        current_user.student ? current_user.student.sections.includes(subject: :teacher).distinct : Section.none
+        current_user.student ? current_user.student.sections.includes(:classlists, subject: :teacher).distinct : Section.none
       else
-        Section.includes(subject: :teacher)
+        Section.includes(:classlists, subject: :teacher)
       end
   end
 

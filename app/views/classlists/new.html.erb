@@ -1,52 +1,14 @@
-<% content_for :title, "Update classlist" %>
+<% content_for :title, "Update class list" %>
 
-<div class="page-header glass rounded-4 p-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
-  <div class="d-flex align-items-center gap-3">
-    <i class="bi bi-list-check fs-2 text-navy"></i>
-    <div>
-      <h1 class="h3 fw-bold mb-0">Update classlist</h1>
-      <p class="text-body-secondary mb-0">Add a student to an existing section.</p>
-    </div>
+<%= render "shared/page_header",
+      eyebrow: "Class Lists",
+      title: "Update class list",
+      subtitle: "Enroll a student into an available section.",
+      back_path: classlists_path,
+      back_label: "Back to class lists" %>
+
+<section class="v-section">
+  <div class="v-form-card">
+    <%= render "form", classlist: @classlist %>
   </div>
-
-  <%= link_to classlists_path, class: "btn btn-outline-secondary" do %>
-    <i class="bi bi-arrow-left me-1"></i>Back
-  <% end %>
-</div>
-
-<div class="card form-panel mb-4">
-  <div class="card-body p-4">
-    <%= form_with model: @classlist, url: classlists_path do |form| %>
-      <% if @classlist.errors.any? %>
-        <div class="alert alert-danger">
-          <ul class="mb-0">
-            <% @classlist.errors.full_messages.each do |message| %>
-              <li><%= message %></li>
-            <% end %>
-          </ul>
-        </div>
-      <% end %>
-
-      <div class="mb-3">
-        <%= form.label :section_id, "Section", class: "form-label fw-semibold" %>
-        <%= form.collection_select :section_id,
-              Section.includes(:subject).order(:name), :id, :display_name,
-              { prompt: "Select a section" },
-              { class: "form-select", required: true } %>
-      </div>
-
-      <div class="mb-4">
-        <%= form.label :student_id, "Student", class: "form-label fw-semibold" %>
-        <%= form.collection_select :student_id,
-              Student.order(:name), :id, :name,
-              { prompt: "Select a student" },
-              { class: "form-select", required: true } %>
-      </div>
-
-      <div class="d-flex gap-2">
-        <%= form.submit "Enroll student", class: "btn btn-primary" %>
-        <%= link_to "Cancel", classlists_path, class: "btn btn-outline-secondary" %>
-      </div>
-    <% end %>
-  </div>
-</div>
+</section>

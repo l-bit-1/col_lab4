@@ -1,68 +1,135 @@
-<%= render @subject %>
+<% content_for :title, @subject.name %>
 
-<% if @sections.any? %>
-  <h2 class="mt-4">Sections</h2>
-
-  <% @sections.each do |section| %>
-    <div class="card mb-3">
-      <div class="card-body">
-        <h3 class="card-title"><%= section.name %></h3>
-
-        <p class="card-text">
-          <strong>Room:</strong> <%= section.room %>
-          <span class="mx-2">|</span>
-          <strong>Timeslot:</strong> <%= section.timeslot %>
-          <span class="mx-2">|</span>
-          <strong>Teacher:</strong> <%= @subject.teacher.name %>
-        </p>
-
-        <% unless current_user.student? %>
-          <% if section.classlists.any? %>
-            <h5 class="mt-3">Students</h5>
-
-            <table class="table">
-              <thead>
-                <tr>
-                  <th class="pe-5">Name</th>
-                  <th class="pe-5">Year Level</th>
-                  <th>Program</th>
-                </tr>
-              </thead>
-              <tbody>
-                <% section.classlists.each do |classlist| %>
-                  <tr>
-                    <td class="pe-5"><%= classlist.student.name %></td>
-                    <td class="pe-5"><%= classlist.student.year_level %></td>
-                    <td><%= classlist.student.program %></td>
-                  </tr>
-                <% end %>
-              </tbody>
-            </table>
+<section class="v-hero v-hero--compact" id="<%= dom_id @subject %>">
+  <%= render "shared/hero_curves" %>
+  <div class="v-hero__head-row">
+    <div>
+      <div class="v-eyebrow">Subject</div>
+      <h1><%= @subject.name %></h1>
+      <div class="v-meta mt-2">
+        <i class="bi bi-person-badge" aria-hidden="true"></i>
+        <% if @subject.teacher %>
+          <% if student? %>
+            <span><%= @subject.teacher.name %></span>
           <% else %>
-            <p class="text-muted fst-italic mb-0">Wow, such empty.</p>
+            <%= link_to @subject.teacher.name, teacher_path(@subject.teacher), class: "v-link" %>
           <% end %>
+        <% else %>
+          <span>No teacher assigned</span>
         <% end %>
       </div>
     </div>
+
+    <div class="d-flex flex-wrap gap-2">
+      <%= link_to subjects_path, class: "v-btn-secondary" do %>
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+        <span>Back</span>
+      <% end %>
+      <% if admin? %>
+        <%= link_to edit_subject_path(@subject), class: "v-btn-primary" do %>
+          <i class="bi bi-pencil" aria-hidden="true"></i>
+          <span>Edit</span>
+        <% end %>
+        <%= button_to @subject, method: :delete,
+              class: "v-btn-danger",
+              form: { data: { turbo_confirm: "Delete #{@subject.name}? Its sections and enrollments will be removed too." } } do %>
+          <i class="bi bi-trash" aria-hidden="true"></i>
+          <span>Delete</span>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="v-hero-stats" aria-label="Subject summary">
+    <div class="v-hero-stat">
+      <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-layers"></i></span>
+      <div>
+        <b><%= @subject.number_of_units.to_i %></b>
+        <span>Units</span>
+      </div>
+    </div>
+    <div class="v-hero-stat">
+      <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-collection"></i></span>
+      <div>
+        <b><%= @sections.size %></b>
+        <span><%= @sections.size == 1 ? "Section" : "Sections" %></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="v-section">
+  <div class="v-section-head">
+    <h2>Sections</h2>
+    <span class="v-count"><%= pluralize(@sections.size, "section") %></span>
+  </div>
+
+  <% if @sections.any? %>
+    <div class="d-grid gap-3">
+      <% @sections.each do |section| %>
+        <div class="v-card--static">
+          <div class="v-panel-head">
+            <div>
+              <h3><%= link_to section.name, section_path(section), class: "text-decoration-none", style: "color: var(--ink)" %></h3>
+              <div class="v-meta mt-1" style="font-size: 14px;">
+                <span><i class="bi bi-door-open me-1" aria-hidden="true"></i><%= section.room.presence || "No room" %></span>
+                <span>·</span>
+                <span><i class="bi bi-clock me-1" aria-hidden="true"></i><%= section.timeslot.presence || "No timeslot" %></span>
+                <% if @subject.teacher %>
+                  <span>·</span>
+                  <span><i class="bi bi-person-badge me-1" aria-hidden="true"></i><%= @subject.teacher.name %></span>
+                <% end %>
+              </div>
+            </div>
+            <%= link_to section_path(section), class: "v-link" do %>
+              <span>Open section</span>
+              <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            <% end %>
+          </div>
+
+          <% unless current_user.student? %>
+            <% if section.classlists.any? %>
+              <div class="table-responsive">
+                <table class="v-table">
+                  <thead>
+                    <tr>
+                      <th>Student</th>
+                      <th>Year level</th>
+                      <th>Program</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% section.classlists.includes(:student).each do |classlist| %>
+                      <tr class="row-link"
+                          tabindex="0"
+                          data-controller="row-link"
+                          data-row-link-url-value="<%= student_path(classlist.student) %>"
+                          data-action="click->row-link#go keydown->row-link#key">
+                        <td>
+                          <div class="d-flex align-items-center gap-3">
+                            <span class="v-avatar" aria-hidden="true"><%= initials_for(classlist.student.name) %></span>
+                            <%= link_to classlist.student.name, student_path(classlist.student),
+                                  class: "fw-semibold text-decoration-none", style: "color: var(--ink)" %>
+                          </div>
+                        </td>
+                        <td><span class="v-chip">Year <%= classlist.student.year_level %></span></td>
+                        <td><%= classlist.student.program %></td>
+                      </tr>
+                    <% end %>
+                  </tbody>
+                </table>
+              </div>
+            <% else %>
+              <div class="v-panel-body" style="color: var(--muted)">No students enrolled in this section yet.</div>
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="v-empty">
+      <i class="bi bi-collection" aria-hidden="true"></i>
+      <p class="mb-0">No sections are scheduled for this subject yet.</p>
+    </div>
   <% end %>
-<% else %>
-  <p class="text-muted fst-italic">Wow, such empty.</p>
-<% end %>
-
-<div class="d-flex gap-2 mt-4">
-  <% if admin? %>
-    <%= link_to "Edit this subject",
-        edit_subject_path(@subject),
-        class: "btn btn-warning" %>
-
-    <%= button_to "Destroy this subject",
-        @subject,
-        method: :delete,
-        class: "btn btn-danger",
-        form: { data: { turbo_confirm: "Delete #{@subject.name}? Its sections and enrollments will be removed too." } } %>
-  <% end %>
-
-  <%= link_to "Back to subjects",
-      subjects_path,
-      class: "btn btn-secondary" %>
-</div>
+</section>

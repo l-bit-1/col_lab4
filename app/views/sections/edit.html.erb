@@ -1,26 +1,17 @@
 <% content_for :title, "Edit #{@section.name}" %>
 
-<div class="page-header glass rounded-4 p-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
-  <div class="d-flex align-items-center gap-3">
-    <i class="bi bi-collection fs-2 text-navy"></i>
-    <div>
-      <h1 class="h3 fw-bold mb-0">Edit section</h1>
-      <p class="text-body-secondary mb-0">Update room, schedule, or subject for <%= @section.name %>.</p>
-    </div>
-  </div>
+<%= render "shared/page_header",
+      eyebrow: "Sections",
+      title: "Edit section",
+      subtitle: "Update schedule and room for #{@section.name}.",
+      back_path: sections_path,
+      back_label: "All sections",
+      secondary_path: @section,
+      secondary_label: "View section",
+      secondary_icon: "bi-collection" %>
 
-  <div class="d-flex flex-wrap gap-2">
-    <%= link_to @section, class: "btn btn-outline-secondary" do %>
-      <i class="bi bi-eye me-1"></i>View
-    <% end %>
-    <%= link_to sections_path, class: "btn btn-outline-secondary" do %>
-      <i class="bi bi-arrow-left me-1"></i>Back
-    <% end %>
-  </div>
-</div>
-
-<div class="card form-panel mb-4">
-  <div class="card-body p-4">
+<section class="v-section">
+  <div class="v-form-card">
     <%= render "form", section: @section %>
   </div>
-</div>
+</section>

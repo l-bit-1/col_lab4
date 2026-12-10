@@ -1,47 +1,125 @@
-<%= render @section %>
+<% content_for :title, @section.name %>
+
+<section class="v-hero v-hero--compact" id="<%= dom_id @section %>">
+  <%= render "shared/hero_curves" %>
+  <div class="v-hero__head-row">
+    <div>
+      <div class="v-eyebrow">Section</div>
+      <h1><%= @section.name %></h1>
+      <div class="v-meta mt-2">
+        <i class="bi bi-book" aria-hidden="true"></i>
+        <%= link_to @section.subject.name, subject_path(@section.subject), class: "v-link" %>
+        <span>·</span>
+        <i class="bi bi-person-badge" aria-hidden="true"></i>
+        <% if student? %>
+          <span><%= @section.subject.teacher.name %></span>
+        <% else %>
+          <%= link_to @section.subject.teacher.name, teacher_path(@section.subject.teacher), class: "v-link" %>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+      <%= link_to sections_path, class: "v-btn-secondary" do %>
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+        <span>Back</span>
+      <% end %>
+      <% if admin? || staff? %>
+        <%= link_to new_classlist_path(section_id: @section.id), class: "v-btn-secondary" do %>
+          <i class="bi bi-person-plus" aria-hidden="true"></i>
+          <span>Enroll student</span>
+        <% end %>
+      <% end %>
+      <% if admin? %>
+        <%= link_to edit_section_path(@section), class: "v-btn-primary" do %>
+          <i class="bi bi-pencil" aria-hidden="true"></i>
+          <span>Edit</span>
+        <% end %>
+        <%= button_to @section, method: :delete,
+              class: "v-btn-danger",
+              form: { data: { turbo_confirm: "Delete #{@section.name}? Its enrollments will be removed too." } } do %>
+          <i class="bi bi-trash" aria-hidden="true"></i>
+          <span>Delete</span>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="v-hero-stats" aria-label="Section details">
+    <div class="v-hero-stat">
+      <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-door-open"></i></span>
+      <div>
+        <b style="font-size: 24px;"><%= @section.room.presence || "Unassigned" %></b>
+        <span>Room</span>
+      </div>
+    </div>
+    <div class="v-hero-stat">
+      <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-clock"></i></span>
+      <div>
+        <b style="font-size: 24px;"><%= @section.timeslot.presence || "Unscheduled" %></b>
+        <span>Timeslot</span>
+      </div>
+    </div>
+    <div class="v-hero-stat">
+      <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-people"></i></span>
+      <div>
+        <b><%= @section.classlists.size %></b>
+        <span>Enrolled students</span>
+      </div>
+    </div>
+  </div>
+</section>
 
 <% unless current_user.student? %>
-  <h3>List of Students:</h3>
-  <% if @section.classlists.any? %>
-    <table class="table">
-      <thead>
-        <tr>
-          <th class="pe-5">Name</th>
-          <th class="pe-5">Program</th>
-          <th>Year Level</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        <% @section.classlists.includes(:student).each do |classlist| %>
-          <tr>
-            <td class="pe-5"><%= classlist.student.name %></td>
-            <td class="pe-5"><%= classlist.student.program %></td>
-            <td><%= classlist.student.year_level %></td>
-            <td class="text-end">
-              <%= button_to "Remove", classlist_path(classlist, from_section: @section.id),
-                    method: :delete,
-                    class: "btn btn-sm btn-outline-danger",
-                    form: { data: { turbo_confirm: "Remove #{classlist.student.name} from this section?" } } %>
-            </td>
-          </tr>
-        <% end %>
-      </tbody>
-    </table>
-  <% else %>
-    <p class="text-muted fst-italic">Wow, such empty.</p>
-  <% end %>
+  <section class="v-section">
+    <div class="v-section-head">
+      <h2>Enrolled students</h2>
+      <span class="v-count"><%= pluralize(@section.classlists.size, "student") %></span>
+    </div>
+
+    <div class="v-card--static">
+      <% if @section.classlists.any? %>
+        <div class="table-responsive">
+          <table class="v-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Program</th>
+                <th>Year level</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @section.classlists.includes(:student).each do |classlist| %>
+                <tr class="row-link"
+                    tabindex="0"
+                    data-controller="row-link"
+                    data-row-link-url-value="<%= student_path(classlist.student) %>"
+                    data-action="click->row-link#go keydown->row-link#key">
+                  <td>
+                    <div class="d-flex align-items-center gap-3">
+                      <span class="v-avatar" aria-hidden="true"><%= initials_for(classlist.student.name) %></span>
+                      <%= link_to classlist.student.name, student_path(classlist.student),
+                            class: "fw-semibold text-decoration-none", style: "color: var(--ink)" %>
+                    </div>
+                  </td>
+                  <td><%= classlist.student.program %></td>
+                  <td><span class="v-chip">Year <%= classlist.student.year_level %></span></td>
+                  <td class="text-end">
+                    <%= button_to "Remove", classlist_path(classlist, from_section: @section.id),
+                          method: :delete,
+                          class: "v-btn-danger",
+                          style: "height: 36px; padding: 0 14px; font-size: 13px;",
+                          form: { data: { turbo_confirm: "Remove #{classlist.student.name} from this section?" } } %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% else %>
+        <div class="v-panel-body" style="color: var(--muted)">No students enrolled in this section yet.</div>
+      <% end %>
+    </div>
+  </section>
 <% end %>
-
-<div class="d-flex gap-2">
-  <% if admin? %>
-    <%= link_to "Edit this section", edit_section_path(@section), class: "btn btn-warning" %>
-  <% end %>
-
-  <%= link_to "Back to sections", sections_path, class: "btn btn-secondary" %>
-
-  <% if admin? %>
-    <%= button_to "Destroy this section", @section, method: :delete, class: "btn btn-danger",
-                  form: { data: { turbo_confirm: "Delete #{@section.name}? Its enrollments will be removed too." } } %>
-  <% end %>
-</div>

@@ -54,6 +54,6 @@ export default class extends Controller {
     this.tempTarget.textContent = `${Math.round(d.temperature_2m)}°C`
     this.labelTarget.textContent = `${label} · ${this.placeValue}`
     this.detailTarget.textContent =
-      `Feels ${Math.round(d.apparent_temperature)}° · ${d.relative_humidity_2m}% humidity · ${Math.round(d.wind_speed_10m)} km/h`
+      `Feels ${Math.round(d.apparent_temperature)}° · ${d.relative_humidity_2m}% · ${Math.round(d.wind_speed_10m)} km/h`
   }
 }

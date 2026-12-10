@@ -1,36 +1,183 @@
-<%= render "shared/page_header",
-      title: "Departments",
-      subtitle: "Offices and where to find them.",
-      new_path: new_department_path,
-      new_label: "New department" %>
+<% content_for :title, "Departments" %>
+<% total_students = @departments.sum { |d| d.students_count.to_i } %>
+<% total_teachers = @departments.sum { |d| d.teachers_count.to_i } %>
 
-<% if @departments.any? %>
-  <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
-    <% @departments.each do |department| %>
-      <div class="col">
-        <div class="card stat-card h-100 position-relative">
-          <div class="card-body d-flex gap-3">
-            <i class="bi bi-building fs-2 text-navy"></i>
-            <div class="flex-grow-1">
-              <h2 class="h5 mb-1">
-                <%= link_to department.name, department,
-                      class: "stretched-link text-decoration-none text-body" %>
-              </h2>
-              <p class="text-body-secondary mb-2">
-                <i class="bi bi-geo-alt"></i>
-                <%= department.location.presence || "No location set" %>
-              </p>
-              <span class="badge text-bg-light border"><%= department.students_count.to_i %> students</span>
-              <span class="badge text-bg-light border"><%= department.teachers_count.to_i %> teachers</span>
-            </div>
-          </div>
+<div data-controller="filter"
+     data-filter-singular-value="department"
+     data-filter-plural-value="departments"
+     data-filter-storage-key-value="departments">
+  <section class="v-hero">
+    <%= render "shared/hero_curves" %>
+    <div>
+      <div class="v-eyebrow">Ateneo de Naga University</div>
+      <h1>Departments</h1>
+      <p class="v-hero__sub">Offices and where to find them.</p>
+
+      <div class="v-search">
+        <i class="bi bi-search v-search__icon" aria-hidden="true"></i>
+        <input type="search"
+               aria-label="Filter departments"
+               placeholder="Filter departments…"
+               autocomplete="off"
+               data-filter-target="input"
+               data-action="input->filter#filter">
+        <kbd>/</kbd>
+      </div>
+
+      <div class="v-actions">
+        <% if admin? %>
+          <%= link_to new_department_path, class: "v-btn-primary" do %>
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            <span>New department</span>
+          <% end %>
+        <% end %>
+
+        <div class="v-seg" role="group" aria-label="View mode">
+          <button class="is-active"
+                  type="button"
+                  aria-label="Card view"
+                  aria-pressed="true"
+                  data-filter-target="cardBtn"
+                  data-action="filter#setCards">
+            <i class="bi bi-grid" aria-hidden="true"></i>
+          </button>
+          <button type="button"
+                  aria-label="List view"
+                  aria-pressed="false"
+                  data-filter-target="listBtn"
+                  data-action="filter#setList">
+            <i class="bi bi-list" aria-hidden="true"></i>
+          </button>
         </div>
       </div>
+    </div>
+
+    <div class="v-hero-stats" aria-label="At a glance">
+      <div class="v-hero-stat">
+        <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-building"></i></span>
+        <div>
+          <b><%= @departments.size %></b>
+          <span><%= @departments.size == 1 ? "Department" : "Departments" %></span>
+        </div>
+      </div>
+      <div class="v-hero-stat">
+        <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-people"></i></span>
+        <div>
+          <b><%= total_students %></b>
+          <span>Students enrolled</span>
+        </div>
+      </div>
+      <div class="v-hero-stat">
+        <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-person-badge"></i></span>
+        <div>
+          <b><%= total_teachers %></b>
+          <span><%= total_teachers == 1 ? "Teacher" : "Teachers" %></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="v-section">
+    <div class="v-section-head">
+      <h2>All departments</h2>
+      <span class="v-count" data-filter-target="count"><%= pluralize(@departments.size, "department") %></span>
+    </div>
+
+    <% if @departments.any? %>
+      <div class="v-grid--entity" data-filter-target="grid">
+        <% @departments.each do |department| %>
+          <% student_count = department.students_count.to_i %>
+          <% teacher_count = department.teachers_count.to_i %>
+          <article class="v-card"
+                   data-filter-target="item"
+                   data-filter-text="<%= [department.name, department.location].compact.join(' ') %>">
+            <div class="v-card__head">
+              <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-building"></i></span>
+
+              <% if admin? %>
+                <div class="dropdown">
+                  <button class="v-kebab"
+                          type="button"
+                          data-bs-toggle="dropdown"
+                          aria-expanded="false"
+                          aria-label="More actions for <%= department.name %>">
+                    <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
+                  </button>
+                  <ul class="dropdown-menu dropdown-menu-end v-dropdown">
+                    <li>
+                      <%= link_to edit_department_path(department), class: "dropdown-item" do %>
+                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                        <span>Edit department</span>
+                      <% end %>
+                    </li>
+                    <li>
+                      <%= button_to department_path(department), method: :delete,
+                            class: "dropdown-item text-danger",
+                            form: { data: { turbo_confirm: "Delete #{department.name}? This cannot be undone." } } do %>
+                        <i class="bi bi-trash" aria-hidden="true"></i>
+                        <span>Delete</span>
+                      <% end %>
+                    </li>
+                  </ul>
+                </div>
+              <% end %>
+            </div>
+
+            <div class="v-entity-body">
+              <h3 class="v-entity-name"><%= department.name %></h3>
+
+              <% if department.location.present? %>
+                <div class="v-meta">
+                  <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                  <span><%= department.location %></span>
+                </div>
+              <% else %>
+                <div class="v-meta v-meta--warn">
+                  <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                  <span>No location set</span>
+                  <% if admin? %>
+                    <%= link_to "Add location", edit_department_path(department) %>
+                  <% end %>
+                </div>
+              <% end %>
+            </div>
+
+            <div class="v-entity-stats">
+              <div>
+                <b><%= student_count %></b>
+                <span><%= student_count == 1 ? "Student" : "Students" %></span>
+              </div>
+              <div>
+                <b><%= teacher_count %></b>
+                <span><%= teacher_count == 1 ? "Teacher" : "Teachers" %></span>
+              </div>
+            </div>
+
+            <div class="v-card__foot">
+              <%= link_to department_path(department), class: "v-link" do %>
+                <span>Open department</span>
+                <i class="bi bi-arrow-right" aria-hidden="true"></i>
+              <% end %>
+            </div>
+          </article>
+        <% end %>
+      </div>
+
+      <div class="v-empty mt-3" data-filter-target="empty" hidden>
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <p class="mb-0">No departments match your filter.</p>
+      </div>
+    <% else %>
+      <div class="v-empty">
+        <i class="bi bi-building" aria-hidden="true"></i>
+        <p>No departments have been added yet.</p>
+        <% if admin? %>
+          <%= link_to new_department_path, class: "v-btn-primary" do %>
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            <span>New department</span>
+          <% end %>
+        <% end %>
+      </div>
     <% end %>
-  </div>
-<% else %>
-  <div class="glass rounded-4 p-5 text-center text-body-secondary">
-    <i class="bi bi-building fs-1 d-block mb-2"></i>
-    No departments yet.
-  </div>
-<% end %>
+  </section>
+</div>

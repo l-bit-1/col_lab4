@@ -9,9 +9,9 @@ class ClasslistsController < ApplicationController
   def index
     @classlists =
       if current_user.student?
-        current_user.student ? current_user.student.classlists.includes(:student, section: :subject).joins(:section).order("sections.name") : Classlist.none
+        current_user.student ? current_user.student.classlists.includes(:student, section: { subject: :teacher }).joins(:section).order("sections.name") : Classlist.none
       else
-        Classlist.includes(:student, section: :subject).joins(:section).order("sections.name")
+        Classlist.includes(:student, section: { subject: :teacher }).joins(:section).order("sections.name")
       end
   end
 
@@ -22,7 +22,7 @@ class ClasslistsController < ApplicationController
 
   # GET /classlists/new
   def new
-    @classlist = Classlist.new
+    @classlist = Classlist.new(section_id: params[:section_id])
   end
 
   # GET /classlists/1/edit

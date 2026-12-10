@@ -1,11 +1,11 @@
 <%= form_with model: subject do |form| %>
   <% if subject.errors.any? %>
-    <div class="alert alert-danger">
-      <h5 class="alert-heading h6 fw-bold mb-2">
+    <div class="v-alert-error" role="alert">
+      <h2>
         <%= pluralize(subject.errors.count, "error") %>
         prohibited this subject from being saved:
-      </h5>
-      <ul class="mb-0">
+      </h2>
+      <ul>
         <% subject.errors.each do |error| %>
           <li><%= error.full_message %></li>
         <% end %>
@@ -14,20 +14,20 @@
   <% end %>
 
   <div class="mb-3">
-    <%= form.label :name, "Subject name", class: "form-label fw-semibold" %>
+    <%= form.label :name, "Subject name", class: "form-label" %>
     <%= form.text_field :name, class: "form-control", placeholder: "e.g. Data Structures and Algorithms", required: true %>
   </div>
 
   <div class="mb-4">
-    <%= form.label :teacher_id, "Teacher", class: "form-label fw-semibold" %>
+    <%= form.label :teacher_id, "Teacher", class: "form-label" %>
     <%= form.collection_select :teacher_id,
           Teacher.order(:name), :id, :name,
           { prompt: "Select a teacher" },
           { class: "form-select", required: true } %>
   </div>
 
-  <div class="d-flex flex-wrap gap-2 pt-3 border-top">
-    <%= form.submit subject.persisted? ? "Save changes" : "Create subject", class: "btn btn-primary" %>
-    <%= link_to "Cancel", subject.persisted? ? subject : subjects_path, class: "btn btn-outline-secondary" %>
+  <div class="d-flex flex-wrap gap-2 pt-3" style="border-top: 1px solid var(--border)">
+    <%= form.submit subject.persisted? ? "Save changes" : "Create subject", class: "v-btn-primary" %>
+    <%= link_to "Cancel", subject.persisted? ? subject : subjects_path, class: "v-btn-secondary" %>
   </div>
 <% end %>

@@ -1,12 +1,11 @@
 <%= simple_form_for classlist do |form| %>
   <% if classlist.errors.any? %>
-    <div class="alert alert-danger">
-      <h5>
+    <div class="v-alert-error" role="alert">
+      <h2>
         <%= pluralize(classlist.errors.count, "error") %>
-        prohibited this classlist from being saved:
-      </h5>
-
-      <ul class="mb-0">
+        prohibited this class list entry from being saved:
+      </h2>
+      <ul>
         <% classlist.errors.each do |error| %>
           <li><%= error.full_message %></li>
         <% end %>
@@ -16,7 +15,6 @@
 
   <div class="mb-3">
     <%= form.label :section_id, "Section", class: "form-label" %>
-
     <%= form.input_field :section_id,
                          collection: Section.includes(:subject).order(:name),
                          label_method: :display_name,
@@ -25,9 +23,8 @@
                          class: "form-select" %>
   </div>
 
-  <div class="mb-3">
+  <div class="mb-4">
     <%= form.label :student_id, "Student", class: "form-label" %>
-
     <%= form.input_field :student_id,
                          collection: Student.order(:name),
                          label_method: :name,
@@ -36,7 +33,8 @@
                          class: "form-select" %>
   </div>
 
-  <div class="mt-4">
-    <%= form.button :submit, class: "btn btn-primary" %>
+  <div class="d-flex flex-wrap gap-2 pt-3" style="border-top: 1px solid var(--border)">
+    <%= form.button :submit, classlist.persisted? ? "Save changes" : "Enroll student", class: "v-btn-primary" %>
+    <%= link_to "Cancel", classlist.persisted? ? classlist : classlists_path, class: "v-btn-secondary" %>
   </div>
 <% end %>

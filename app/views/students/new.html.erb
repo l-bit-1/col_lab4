@@ -1,21 +1,14 @@
 <% content_for :title, "New student" %>
 
-<div class="page-header glass rounded-4 p-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
-  <div class="d-flex align-items-center gap-3">
-    <i class="bi bi-people fs-2 text-navy"></i>
-    <div>
-      <h1 class="h3 fw-bold mb-0">New student</h1>
-      <p class="text-body-secondary mb-0">Register a student and assign their program and department.</p>
-    </div>
-  </div>
+<%= render "shared/page_header",
+      eyebrow: "Students",
+      title: "New student",
+      subtitle: "Register a student and generate their portal login.",
+      back_path: students_path,
+      back_label: "Back to students" %>
 
-  <%= link_to students_path, class: "btn btn-outline-secondary" do %>
-    <i class="bi bi-arrow-left me-1"></i>Back
-  <% end %>
-</div>
-
-<div class="card form-panel mb-4">
-  <div class="card-body p-4">
+<section class="v-section">
+  <div class="v-form-card">
     <%= render "form", student: @student %>
   </div>
-</div>
+</section>

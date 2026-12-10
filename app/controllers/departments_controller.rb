@@ -9,9 +9,9 @@ class DepartmentsController < ApplicationController
   def index
     @departments =
       if current_user.student?
-        current_user.student ? Department.where(id: current_user.student.department_id) : Department.none
+        current_user.student ? Department.includes(:students, :teachers).where(id: current_user.student.department_id) : Department.none
       else
-        Department.all
+        Department.includes(:students, :teachers)
       end
   end
 

@@ -1,11 +1,11 @@
 <%= form_with model: laboratory do |form| %>
   <% if laboratory.errors.any? %>
-    <div class="alert alert-danger">
-      <h5 class="alert-heading h6 fw-bold mb-2">
+    <div class="v-alert-error" role="alert">
+      <h2>
         <%= pluralize(laboratory.errors.count, "error") %>
         prohibited this laboratory from being saved:
-      </h5>
-      <ul class="mb-0">
+      </h2>
+      <ul>
         <% laboratory.errors.each do |error| %>
           <li><%= error.full_message %></li>
         <% end %>
@@ -14,18 +14,18 @@
   <% end %>
 
   <div class="mb-3">
-    <%= form.label :name, "Laboratory name", class: "form-label fw-semibold" %>
+    <%= form.label :name, "Laboratory name", class: "form-label" %>
     <%= form.text_field :name, class: "form-control", placeholder: "e.g. Computer Lab 1", required: true %>
   </div>
 
   <div class="row g-3 mb-4">
     <div class="col-md-6">
-      <%= form.label :location, "Location", class: "form-label fw-semibold" %>
+      <%= form.label :location, "Location", class: "form-label" %>
       <%= form.text_field :location, class: "form-control", placeholder: "e.g. Engineering Building, 2F" %>
     </div>
 
     <div class="col-md-6">
-      <%= form.label :department_id, "Department", class: "form-label fw-semibold" %>
+      <%= form.label :department_id, "Department", class: "form-label" %>
       <%= form.collection_select :department_id,
             Department.order(:name), :id, :name,
             { prompt: "Select a department" },
@@ -33,8 +33,8 @@
     </div>
   </div>
 
-  <div class="d-flex flex-wrap gap-2 pt-3 border-top">
-    <%= form.submit laboratory.persisted? ? "Save changes" : "Create laboratory", class: "btn btn-primary" %>
-    <%= link_to "Cancel", laboratory.persisted? ? laboratory : laboratories_path, class: "btn btn-outline-secondary" %>
+  <div class="d-flex flex-wrap gap-2 pt-3" style="border-top: 1px solid var(--border)">
+    <%= form.submit laboratory.persisted? ? "Save changes" : "Create laboratory", class: "v-btn-primary" %>
+    <%= link_to "Cancel", laboratory.persisted? ? laboratory : laboratories_path, class: "v-btn-secondary" %>
   </div>
 <% end %>

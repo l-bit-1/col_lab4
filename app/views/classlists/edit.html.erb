@@ -1,57 +1,17 @@
-<% content_for :title, "Edit classlist" %>
+<% content_for :title, "Edit enrollment" %>
 
-<div class="page-header glass rounded-4 p-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
-  <div class="d-flex align-items-center gap-3">
-    <i class="bi bi-list-check fs-2 text-navy"></i>
-    <div>
-      <h1 class="h3 fw-bold mb-0">Edit classlist</h1>
-      <p class="text-body-secondary mb-0">
-        Move <%= @classlist.student&.name || "this student" %> to another section.
-      </p>
-    </div>
+<%= render "shared/page_header",
+      eyebrow: "Class Lists",
+      title: "Change section",
+      subtitle: "Reassign #{@classlist.student&.name || 'this student'} to another section.",
+      back_path: classlists_path,
+      back_label: "All class lists",
+      secondary_path: @classlist,
+      secondary_label: "View enrollment",
+      secondary_icon: "bi-list-check" %>
+
+<section class="v-section">
+  <div class="v-form-card">
+    <%= render "form", classlist: @classlist %>
   </div>
-
-  <%= link_to classlists_path, class: "btn btn-outline-secondary" do %>
-    <i class="bi bi-arrow-left me-1"></i>Back
-  <% end %>
-</div>
-
-<div class="card form-panel mb-4">
-  <div class="card-body p-4">
-    <%= form_with model: @classlist do |form| %>
-      <% if @classlist.errors.any? %>
-        <div class="alert alert-danger">
-          <ul class="mb-0">
-            <% @classlist.errors.full_messages.each do |message| %>
-              <li><%= message %></li>
-            <% end %>
-          </ul>
-        </div>
-      <% end %>
-
-      <div class="mb-3">
-        <%= form.label :section_id, "Section", class: "form-label fw-semibold" %>
-        <%= form.collection_select :section_id,
-              Section.includes(:subject).order(:name), :id, :display_name,
-              { prompt: "Select a section" },
-              { class: "form-select", required: true } %>
-      </div>
-
-      <div class="mb-4">
-        <%= form.label :student_id, "Student", class: "form-label fw-semibold" %>
-        <%= form.collection_select :student_id,
-              Student.order(:name), :id, :name,
-              { prompt: "Select a student" },
-              { class: "form-select", required: true } %>
-      </div>
-
-      <div class="d-flex flex-wrap gap-2">
-        <%= form.submit "Save changes", class: "btn btn-primary" %>
-        <% if @classlist.student %>
-          <%= link_to "View student", student_path(@classlist.student), class: "btn btn-outline-secondary" %>
-        <% end %>
-        <%= link_to "Cancel", classlists_path, class: "btn btn-outline-secondary" %>
-      </div>
-    <% end %>
-  </div>
-</div>
+</section>

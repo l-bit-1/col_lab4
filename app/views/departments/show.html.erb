@@ -1,134 +1,168 @@
-<%# Header: name, location, and actions in one place %>
-<div class="page-header glass rounded-4 p-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
-  <div class="d-flex align-items-center gap-3">
-    <i class="bi bi-building fs-1 text-navy"></i>
+<% content_for :title, @department.name %>
+
+<section class="v-hero v-hero--compact">
+  <%= render "shared/hero_curves" %>
+  <div class="v-hero__head-row">
     <div>
-      <h1 class="h3 fw-bold mb-1"><%= @department.name %></h1>
-      <p class="text-body-secondary mb-0">
-        <i class="bi bi-geo-alt"></i>
-        <%= @department.location.presence || "No location set" %>
-      </p>
+      <div class="v-eyebrow">Department</div>
+      <h1><%= @department.name %></h1>
+      <% if @department.location.present? %>
+        <div class="v-meta mt-2">
+          <i class="bi bi-geo-alt" aria-hidden="true"></i>
+          <span><%= @department.location %></span>
+        </div>
+      <% else %>
+        <div class="v-meta v-meta--warn mt-2">
+          <i class="bi bi-geo-alt" aria-hidden="true"></i>
+          <span>No location set</span>
+          <% if admin? %>
+            <%= link_to "Add location", edit_department_path(@department) %>
+          <% end %>
+        </div>
+      <% end %>
     </div>
-  </div>
 
     <div class="d-flex flex-wrap gap-2">
-    <%= link_to departments_path, class: "btn btn-outline-secondary" do %>
-      <i class="bi bi-arrow-left me-1"></i>Back
-    <% end %>
-    <% if admin? %>
-      <%= link_to edit_department_path(@department), class: "btn btn-primary" do %>
-        <i class="bi bi-pencil me-1"></i>Edit
+      <%= link_to departments_path, class: "v-btn-secondary" do %>
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+        <span>Back</span>
       <% end %>
-      <%= button_to department_path(@department), method: :delete,
-            class: "btn btn-outline-danger", form_class: "d-inline",
-            form: { data: { turbo_confirm: "Delete #{@department.name}? This cannot be undone." } } do %>
-        <i class="bi bi-trash me-1"></i>Delete
+      <% if admin? %>
+        <%= link_to edit_department_path(@department), class: "v-btn-primary" do %>
+          <i class="bi bi-pencil" aria-hidden="true"></i>
+          <span>Edit</span>
+        <% end %>
+        <%= button_to department_path(@department), method: :delete,
+              class: "v-btn-danger",
+              form: { data: { turbo_confirm: "Delete #{@department.name}? This cannot be undone." } } do %>
+          <i class="bi bi-trash" aria-hidden="true"></i>
+          <span>Delete</span>
+        <% end %>
       <% end %>
-    <% end %>
+    </div>
   </div>
-</div>
 
-<%# Quick counts %>
-<div class="row row-cols-1 row-cols-sm-3 g-3 mb-4">
-  <% [
-    ["bi-people",       @department.students_count.to_i,       "Students"],
-    ["bi-person-badge", @department.teachers_count.to_i,       "Teachers"],
-    ["bi-pc-display",   @department.laboratories.size,         "Laboratories"]
-  ].each do |icon, count, label| %>
-    <div class="col">
-      <div class="card h-100">
-        <div class="card-body d-flex align-items-center gap-3">
-          <i class="bi <%= icon %> fs-2 text-navy"></i>
-          <div>
-            <div class="fs-3 fw-bold lh-1"><%= count %></div>
-            <span class="text-body-secondary"><%= label %></span>
-          </div>
+  <div class="v-hero-stats" aria-label="Department summary">
+    <div class="v-hero-stat">
+      <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-people"></i></span>
+      <div>
+        <b><%= @department.students_count.to_i %></b>
+        <span>Students</span>
+      </div>
+    </div>
+    <div class="v-hero-stat">
+      <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-person-badge"></i></span>
+      <div>
+        <b><%= @department.teachers_count.to_i %></b>
+        <span>Teachers</span>
+      </div>
+    </div>
+    <div class="v-hero-stat">
+      <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-pc-display"></i></span>
+      <div>
+        <b><%= @department.laboratories.size %></b>
+        <span>Laboratories</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="v-section">
+  <div class="v-grid--two">
+    <% unless current_user.student? %>
+      <div class="v-card--static">
+        <div class="v-panel-head">
+          <h3><i class="bi bi-person-badge me-2" aria-hidden="true"></i>Teachers</h3>
+          <span class="v-count"><%= pluralize(@department.teachers.size, "teacher") %></span>
         </div>
-      </div>
-    </div>
-  <% end %>
-</div>
 
-<div class="row g-3 mb-4">
-  <% unless current_user.student? %>
-  <%# Teachers %>
-  <div class="col-lg-6">
-    <div class="card h-100">
-      <div class="card-body">
-        <h2 class="h5 mb-3"><i class="bi bi-person-badge text-navy me-2"></i>Teachers</h2>
         <% if @department.teachers.any? %>
-          <div class="list-group list-group-flush">
+          <div class="v-list-rows">
             <% @department.teachers.each do |teacher| %>
-              <%= link_to teacher_path(teacher),
-                    class: "list-group-item list-group-item-action d-flex align-items-center gap-3" do %>
-                <span class="avatar-chip"><%= teacher.name.to_s.first.to_s.upcase %></span>
-                <span>
-                  <span class="fw-semibold d-block"><%= teacher.name %></span>
-                  <small class="text-body-secondary"><%= teacher.email %></small>
-                </span>
+              <%= link_to teacher_path(teacher), class: "v-list-row" do %>
+                <div class="d-flex align-items-center gap-3 min-w-0">
+                  <span class="v-avatar" aria-hidden="true"><%= initials_for(teacher.name) %></span>
+                  <div class="min-w-0">
+                    <div class="fw-semibold text-truncate"><%= teacher.name %></div>
+                    <div class="small" style="color: var(--muted)"><%= teacher.email %></div>
+                  </div>
+                </div>
+                <i class="bi bi-arrow-right" style="color: var(--muted)" aria-hidden="true"></i>
               <% end %>
             <% end %>
           </div>
         <% else %>
-          <p class="text-body-secondary fst-italic mb-0">No teachers yet.</p>
+          <div class="v-panel-body" style="color: var(--muted)">No teachers assigned yet.</div>
         <% end %>
       </div>
-    </div>
-  </div>
+    <% end %>
 
-  <% end %>
+    <div class="v-card--static">
+      <div class="v-panel-head">
+        <h3><i class="bi bi-pc-display me-2" aria-hidden="true"></i>Laboratories</h3>
+        <span class="v-count"><%= pluralize(@department.laboratories.size, "laboratory") %></span>
+      </div>
 
-  <%# Laboratories %>
-  <div class="col-lg-6">
-    <div class="card h-100">
-      <div class="card-body">
-        <h2 class="h5 mb-3"><i class="bi bi-pc-display text-navy me-2"></i>Used laboratories</h2>
-        <% if @department.laboratories.any? %>
-          <div class="list-group list-group-flush">
-            <% @department.laboratories.each do |lab| %>
-              <%= link_to laboratory_path(lab), class: "list-group-item list-group-item-action" do %>
-                <%= lab.name %>
-              <% end %>
+      <% if @department.laboratories.any? %>
+        <div class="v-list-rows">
+          <% @department.laboratories.each do |lab| %>
+            <%= link_to laboratory_path(lab), class: "v-list-row" do %>
+              <div>
+                <div class="fw-semibold"><%= lab.name %></div>
+                <div class="small" style="color: var(--muted)"><%= lab.location.presence || "No location set" %></div>
+              </div>
+              <i class="bi bi-arrow-right" style="color: var(--muted)" aria-hidden="true"></i>
             <% end %>
-          </div>
-        <% else %>
-          <p class="text-body-secondary fst-italic mb-0">Wow, such empty.</p>
-        <% end %>
-      </div>
+          <% end %>
+        </div>
+      <% else %>
+        <div class="v-panel-body" style="color: var(--muted)">No laboratories assigned yet.</div>
+      <% end %>
     </div>
   </div>
-</div>
+</section>
 
 <% unless current_user.student? %>
-  <%# Students %>
-<div class="card mb-5">
-  <div class="card-body">
-    <h2 class="h5 mb-3"><i class="bi bi-people text-navy me-2"></i>Students</h2>
-    <% if @department.students.any? %>
-      <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0" style="--bs-table-bg: transparent;">
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Program</th>
-              <th>Year level</th>
-            </tr>
-          </thead>
-          <tbody>
-            <% @department.students.order(:name).each do |student| %>
-              <tr>
-                <td><%= link_to student.name, student_path(student), class: "text-decoration-none fw-semibold" %></td>
-                <td><%= student.program %></td>
-                <td><span class="badge text-bg-light border">Year <%= student.year_level %></span></td>
-              </tr>
-            <% end %>
-          </tbody>
-        </table>
-      </div>
-    <% else %>
-      <p class="text-body-secondary fst-italic mb-0">No students enrolled yet.</p>
-    <% end %>
-  </div>
-</div>
-<% end %>
+  <section class="v-section">
+    <div class="v-section-head">
+      <h2>Students</h2>
+      <span class="v-count"><%= pluralize(@department.students.size, "student") %></span>
+    </div>
 
+    <div class="v-card--static">
+      <% if @department.students.any? %>
+        <div class="table-responsive">
+          <table class="v-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Program</th>
+                <th>Year level</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @department.students.order(:name).each do |student| %>
+                <tr class="row-link"
+                    tabindex="0"
+                    data-controller="row-link"
+                    data-row-link-url-value="<%= student_path(student) %>"
+                    data-action="click->row-link#go keydown->row-link#key">
+                  <td>
+                    <div class="d-flex align-items-center gap-3">
+                      <span class="v-avatar" aria-hidden="true"><%= initials_for(student.name) %></span>
+                      <%= link_to student.name, student_path(student), class: "fw-semibold text-decoration-none", style: "color: var(--ink)" %>
+                    </div>
+                  </td>
+                  <td><%= student.program %></td>
+                  <td><span class="v-chip">Year <%= student.year_level %></span></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% else %>
+        <div class="v-panel-body" style="color: var(--muted)">No students enrolled in this department yet.</div>
+      <% end %>
+    </div>
+  </section>
+<% end %>
