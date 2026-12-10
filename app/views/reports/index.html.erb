@@ -23,7 +23,7 @@
     </div>
   </div>
 
-  <div class="v-hero-stats" aria-label="Financial and enrollment overview">
+  <div class="v-hero-stats v-hero-stats--2col" aria-label="Financial and enrollment overview">
     <div class="v-hero-stat">
       <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-people"></i></span>
       <div>
@@ -34,14 +34,14 @@
     <div class="v-hero-stat">
       <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-cash-coin"></i></span>
       <div>
-        <b style="font-size: 26px;"><%= number_to_currency(@total_tuition, unit: "₱") %></b>
+        <b><%= number_to_currency(@total_tuition, unit: "₱") %></b>
         <span>Total tuition assessed</span>
       </div>
     </div>
     <div class="v-hero-stat">
       <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-wallet2"></i></span>
       <div>
-        <b style="font-size: 26px;"><%= number_to_currency(@total_payroll, unit: "₱") %></b>
+        <b><%= number_to_currency(@total_payroll, unit: "₱") %></b>
         <span>Monthly faculty payroll</span>
       </div>
     </div>
