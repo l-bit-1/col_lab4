@@ -1,0 +1,66 @@
+<% by_day = TimeslotParser::DAYS.index_with { [] } %>
+<% unscheduled = [] %>
+<% sections.each do |sec| %>
+  <% parsed = TimeslotParser.parse(sec.timeslot) %>
+  <% if parsed %>
+    <% parsed[:days].each do |day| %>
+      <% by_day[day] << { section: sec, start_min: parsed[:start_min], end_min: parsed[:end_min] } %>
+    <% end %>
+  <% else %>
+    <% unscheduled << sec %>
+  <% end %>
+<% end %>
+<% by_day.each_value { |list| list.sort_by! { |item| item[:start_min] } } %>
+
+<div class="v-card--static">
+  <div class="v-panel-head">
+    <h3><i class="bi bi-calendar3-week me-2" aria-hidden="true"></i><%= local_assigns[:title] || "Weekly timetable" %></h3>
+    <span class="v-count"><%= pluralize(sections.size, "scheduled class") %></span>
+  </div>
+
+  <% if sections.any? %>
+    <div class="v-timetable">
+      <% TimeslotParser::DAYS.each do |day| %>
+        <div class="v-timetable__col">
+          <div class="v-timetable__day"><%= day %></div>
+          <div class="v-timetable__slots">
+            <% if by_day[day].any? %>
+              <% by_day[day].each do |entry| %>
+                <% sec = entry[:section] %>
+                <%= link_to section_path(sec), class: "v-slot-card" do %>
+                  <div class="v-slot-card__time">
+                    <%= TimeslotParser.format_minutes(entry[:start_min]) %> – <%= TimeslotParser.format_minutes(entry[:end_min]) %>
+                  </div>
+                  <div class="v-slot-card__subject"><%= sec.subject&.name || "Subject" %></div>
+                  <div class="v-slot-card__meta">
+                    <span><%= sec.name %></span>
+                    <% if sec.effective_location.present? %>
+                      <span>· <%= sec.effective_location %></span>
+                    <% end %>
+                  </div>
+                <% end %>
+              <% end %>
+            <% else %>
+              <div class="v-timetable__empty">No classes</div>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <% if unscheduled.any? %>
+      <div class="v-panel-body" style="border-top: 1px solid var(--border); background: var(--fill-panel);">
+        <div class="small fw-semibold mb-2" style="color: var(--muted)">Unparsed / TBA schedules:</div>
+        <div class="d-flex flex-wrap gap-2">
+          <% unscheduled.each do |sec| %>
+            <%= link_to section_path(sec), class: "v-pill", style: "min-height: 34px; font-size: 13px;" do %>
+              <span><%= sec.display_name %> (<%= sec.timeslot.presence || "TBA" %>)</span>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  <% else %>
+    <div class="v-panel-body" style="color: var(--muted)">No classes scheduled yet.</div>
+  <% end %>
+</div>

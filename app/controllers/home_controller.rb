@@ -10,6 +10,7 @@ class HomeController < ApplicationController
         { label: "Class Lists", count: student ? student.classlists.count : 0,                                                       icon: "bi-list-check", path: classlists_path }
       ]
       @teachers = Teacher.none
+      @recent_activity = ActivityLog.none
     else
       @cards = [
         { label: "Students",    count: Student.count,                           icon: "bi-people",       path: students_path,    new: new_student_path },
@@ -20,6 +21,7 @@ class HomeController < ApplicationController
         { label: "Class Lists", count: Classlist.distinct.count(:section_id),   icon: "bi-list-check",   path: classlists_path,  new: new_classlist_path }
       ]
       @teachers = Teacher.includes(:department).order(:name).limit(12)
+      @recent_activity = admin? ? ActivityLog.recent(6) : ActivityLog.none
     end
   end
 end

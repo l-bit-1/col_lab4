@@ -28,6 +28,7 @@ end
   # GET /teachers/1 or /teachers/1.json
   def show
     add_breadcrumb @teacher.name, teacher_path(@teacher)
+    @timetable_sections = Section.includes(:subject, :laboratory).where(subject_id: @teacher.subject_ids).order(:name)
   end
 
   # GET /teachers/new

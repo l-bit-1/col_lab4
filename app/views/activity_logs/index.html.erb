@@ -1,0 +1,75 @@
+<% content_for :title, "Activity Log" %>
+
+<section class="v-hero">
+  <%= render "shared/hero_curves" %>
+  <div>
+    <div class="v-eyebrow">Audit trail</div>
+    <h1>Activity <span>Log</span></h1>
+    <p class="v-hero__sub">Chronological record of enrollments, grades, account changes, and imports.</p>
+
+    <% if @available_actions.any? %>
+      <div class="v-actions mt-4">
+        <span class="v-actions__label">Filter:</span>
+        <%= link_to "All", activity_logs_path, class: "v-pill #{@action_filter.blank? ? 'v-pill--active' : ''}" %>
+        <% @available_actions.each do |act| %>
+          <%= link_to act.tr("_", " ").capitalize,
+                activity_logs_path(act: act),
+                class: "v-pill #{@action_filter == act ? 'v-pill--active' : ''}" %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="v-hero-stats" aria-label="Audit overview">
+    <div class="v-hero-stat">
+      <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-clock-history"></i></span>
+      <div>
+        <b><%= @pagy.count %></b>
+        <span>Recorded events</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="v-section">
+  <div class="v-section-head">
+    <h2>Audit timeline</h2>
+    <span class="v-count">Page <%= @pagy.page %> of <%= [@pagy.pages, 1].max %></span>
+  </div>
+
+  <div class="v-card--static">
+    <% if @activity_logs.any? %>
+      <div class="table-responsive">
+        <table class="v-table">
+          <thead>
+            <tr>
+              <th>Action</th>
+              <th>Summary</th>
+              <th>Performed by</th>
+              <th class="text-end">When</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @activity_logs.each do |log| %>
+              <tr>
+                <td><span class="v-chip"><%= log.action.tr("_", " ").capitalize %></span></td>
+                <td class="fw-semibold"><%= log.summary %></td>
+                <td style="color: var(--muted)"><%= log.user&.email || "System" %></td>
+                <td class="text-end text-nowrap" style="color: var(--muted)">
+                  <%= log.created_at.strftime("%b %d, %Y %I:%M %p") %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="v-pagination-wrap">
+        <span class="v-count">Showing <%= @activity_logs.size %> of <%= @pagy.count %> events</span>
+        <%= @pagy.series_nav(:bootstrap).html_safe %>
+      </div>
+    <% else %>
+      <div class="v-panel-body" style="color: var(--muted)">No activity recorded yet.</div>
+    <% end %>
+  </div>
+</section>

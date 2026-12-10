@@ -33,6 +33,16 @@
                          class: "form-select" %>
   </div>
 
+  <% if classlist.persisted? %>
+    <div class="mb-4">
+      <%= form.label :grade, "Grade (optional)", class: "form-label" %>
+      <%= form.input_field :grade,
+                           collection: Classlist::GRADE_OPTIONS,
+                           include_blank: "In progress",
+                           class: "form-select" %>
+    </div>
+  <% end %>
+
   <div class="d-flex flex-wrap gap-2 pt-3" style="border-top: 1px solid var(--border)">
     <%= form.button :submit, classlist.persisted? ? "Save changes" : "Enroll student", class: "v-btn-primary" %>
     <%= link_to "Cancel", classlist.persisted? ? classlist : classlists_path, class: "v-btn-secondary" %>

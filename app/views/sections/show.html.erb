@@ -1,4 +1,5 @@
 <% content_for :title, @section.name %>
+<% pct = @section.occupancy_percent %>
 
 <section class="v-hero v-hero--compact" id="<%= dom_id @section %>">
   <%= render "shared/hero_curves" %>
@@ -16,6 +17,11 @@
         <% else %>
           <%= link_to @section.subject.teacher.name, teacher_path(@section.subject.teacher), class: "v-link" %>
         <% end %>
+        <% if @section.laboratory %>
+          <span>·</span>
+          <i class="bi bi-pc-display" aria-hidden="true"></i>
+          <%= link_to @section.laboratory.name, laboratory_path(@section.laboratory), class: "v-link" %>
+        <% end %>
       </div>
     </div>
 
@@ -25,9 +31,9 @@
         <span>Back</span>
       <% end %>
       <% if admin? || staff? %>
-        <%= link_to new_classlist_path(section_id: @section.id), class: "v-btn-secondary" do %>
-          <i class="bi bi-person-plus" aria-hidden="true"></i>
-          <span>Enroll student</span>
+        <%= link_to export_section_path(@section, format: :csv), class: "v-btn-secondary" do %>
+          <i class="bi bi-download" aria-hidden="true"></i>
+          <span>Export CSV</span>
         <% end %>
       <% end %>
       <% if admin? %>
@@ -47,10 +53,10 @@
 
   <div class="v-hero-stats" aria-label="Section details">
     <div class="v-hero-stat">
-      <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-door-open"></i></span>
+      <span class="v-icon-tile" aria-hidden="true"><i class="bi <%= @section.laboratory ? 'bi-pc-display' : 'bi-door-open' %>"></i></span>
       <div>
-        <b style="font-size: 24px;"><%= @section.room.presence || "Unassigned" %></b>
-        <span>Room</span>
+        <b style="font-size: 24px;"><%= @section.effective_location || "Unassigned" %></b>
+        <span><%= @section.laboratory ? "Laboratory" : "Room" %></span>
       </div>
     </div>
     <div class="v-hero-stat">
@@ -63,8 +69,8 @@
     <div class="v-hero-stat">
       <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-people"></i></span>
       <div>
-        <b><%= @section.classlists.size %></b>
-        <span>Enrolled students</span>
+        <b><%= @enrollments.size %> / <%= @section.capacity %></b>
+        <span>Seats filled (<%= pct %>%)</span>
       </div>
     </div>
   </div>
@@ -74,11 +80,11 @@
   <section class="v-section">
     <div class="v-section-head">
       <h2>Enrolled students</h2>
-      <span class="v-count"><%= pluralize(@section.classlists.size, "student") %></span>
+      <span class="v-count"><%= pluralize(@enrollments.size, "student") %> · <%= pluralize(@section.seats_remaining, "seat") %> left</span>
     </div>
 
     <div class="v-card--static">
-      <% if @section.classlists.any? %>
+      <% if @enrollments.any? %>
         <div class="table-responsive">
           <table class="v-table">
             <thead>
@@ -86,16 +92,13 @@
                 <th>Name</th>
                 <th>Program</th>
                 <th>Year level</th>
+                <th>Grade</th>
                 <th class="text-end">Actions</th>
               </tr>
             </thead>
             <tbody>
-              <% @section.classlists.includes(:student).each do |classlist| %>
-                <tr class="row-link"
-                    tabindex="0"
-                    data-controller="row-link"
-                    data-row-link-url-value="<%= student_path(classlist.student) %>"
-                    data-action="click->row-link#go keydown->row-link#key">
+              <% @enrollments.each do |classlist| %>
+                <tr>
                   <td>
                     <div class="d-flex align-items-center gap-3">
                       <span class="v-avatar" aria-hidden="true"><%= initials_for(classlist.student.name) %></span>
@@ -105,6 +108,20 @@
                   </td>
                   <td><%= classlist.student.program %></td>
                   <td><span class="v-chip">Year <%= classlist.student.year_level %></span></td>
+                  <td>
+                    <%= form_with url: update_grade_classlist_path(classlist, from_section: @section.id),
+                                  method: :patch,
+                                  class: "d-inline-flex align-items-center gap-1" do %>
+                      <%= select_tag :grade,
+                            options_for_select(Classlist::GRADE_OPTIONS, classlist.grade),
+                            include_blank: "—",
+                            class: "form-select v-grade-select",
+                            aria: { label: "Grade for #{classlist.student.name}" } %>
+                      <button type="submit" class="v-icon-btn" title="Save grade" aria-label="Save grade">
+                        <i class="bi bi-check-lg" aria-hidden="true"></i>
+                      </button>
+                    <% end %>
+                  </td>
                   <td class="text-end">
                     <%= button_to "Remove", classlist_path(classlist, from_section: @section.id),
                           method: :delete,
@@ -122,4 +139,46 @@
       <% end %>
     </div>
   </section>
+
+  <% if (admin? || staff?) && @available_students.any? %>
+    <section class="v-section">
+      <div class="v-card--static">
+        <div class="v-panel-head">
+          <h3><i class="bi bi-person-plus me-2" aria-hidden="true"></i>Bulk enroll students</h3>
+          <span class="v-count">
+            <%= @section.full? ? "Section is full" : "#{pluralize(@section.seats_remaining, 'seat')} remaining · checks schedule conflicts" %>
+          </span>
+        </div>
+        <div class="v-panel-body">
+          <% if @section.full? %>
+            <p class="mb-0" style="color: var(--muted)">
+              This section has reached its capacity of <%= @section.capacity %> students. Increase seat capacity in Edit Section to add more.
+            </p>
+          <% else %>
+            <%= form_with url: bulk_enroll_section_path(@section), method: :post do %>
+              <div class="v-bulk-list mb-3">
+                <% @available_students.each do |student| %>
+                  <label class="v-bulk-item">
+                    <%= check_box_tag "student_ids[]", student.id, false, class: "form-check-input mt-0" %>
+                    <span class="v-avatar" style="width: 30px; height: 30px; font-size: 12px;" aria-hidden="true"><%= initials_for(student.name) %></span>
+                    <span class="min-w-0 flex-grow-1">
+                      <span class="fw-semibold d-block text-truncate"><%= student.name %></span>
+                      <span class="small d-block text-truncate" style="color: var(--muted)">
+                        <%= student.program %> · Year <%= student.year_level %>
+                      </span>
+                    </span>
+                  </label>
+                <% end %>
+              </div>
+
+              <button type="submit" class="v-btn-primary">
+                <i class="bi bi-person-check" aria-hidden="true"></i>
+                <span>Enroll selected students</span>
+              </button>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    </section>
+  <% end %>
 <% end %>

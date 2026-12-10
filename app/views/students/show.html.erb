@@ -1,4 +1,5 @@
 <% content_for :title, @student.name %>
+<% student_gpa = @student.gpa %>
 
 <section class="v-hero v-hero--compact">
   <%= render "shared/hero_curves" %>
@@ -21,8 +22,12 @@
       <% unless current_user.student? %>
         <%= link_to students_path, class: "v-btn-secondary" do %>
           <i class="bi bi-arrow-left" aria-hidden="true"></i>
-          <span>Back to students</span>
+          <span>Back</span>
         <% end %>
+      <% end %>
+      <%= link_to cor_student_path(@student), class: "v-btn-secondary" do %>
+        <i class="bi bi-printer" aria-hidden="true"></i>
+        <span>Print COR</span>
       <% end %>
       <% if admin? %>
         <%= link_to edit_student_path(@student), class: "v-btn-primary" do %>
@@ -54,11 +59,18 @@
         <span>Units</span>
       </div>
     </div>
+    <div class="v-hero-stat">
+      <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-award"></i></span>
+      <div>
+        <b><%= student_gpa ? format("%.2f", student_gpa) : "—" %></b>
+        <span>GPA</span>
+      </div>
+    </div>
     <% if admin? || student? %>
       <div class="v-hero-stat">
         <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-cash-coin"></i></span>
         <div>
-          <b><%= number_to_currency @student.tuition_fee, unit: "₱" %></b>
+          <b style="font-size: 26px;"><%= number_to_currency @student.tuition_fee, unit: "₱" %></b>
           <span>Tuition fee</span>
         </div>
       </div>
@@ -89,7 +101,7 @@
         </div>
         <div class="v-panel-body">
           <% if @student.user.present? %>
-            <dl class="v-kv mb-0">
+            <dl class="v-kv mb-3">
               <div class="mb-3">
                 <dt>Account email</dt>
                 <dd><%= @student.user.email %></dd>
@@ -99,6 +111,13 @@
                 <dd><code><%= StudentAccountGenerator::DEFAULT_PASSWORD %></code></dd>
               </div>
             </dl>
+            <%= button_to reset_password_student_path(@student),
+                  method: :post,
+                  class: "v-btn-secondary",
+                  form: { data: { turbo_confirm: "Reset password for #{@student.user.email} back to #{StudentAccountGenerator::DEFAULT_PASSWORD}?" } } do %>
+              <i class="bi bi-key" aria-hidden="true"></i>
+              <span>Reset to default password</span>
+            <% end %>
           <% else %>
             <p class="mb-3" style="color: var(--muted)">Create a login account for this student.</p>
 
@@ -132,46 +151,72 @@
 </section>
 
 <section class="v-section">
+  <%= render "shared/timetable", sections: @timetable_sections, title: "Weekly class timetable" %>
+</section>
+
+<section class="v-section">
   <div class="v-section-head">
-    <h2>Enrolled subjects</h2>
-    <span class="v-count"><%= pluralize(@student.classlists.size, "enrollment") %></span>
+    <h2>Enrolled subjects & grades</h2>
+    <span class="v-count"><%= pluralize(@enrollments.size, "enrollment") %></span>
   </div>
 
   <div class="v-card--static">
-    <% if @student.classlists.any? %>
+    <% if @enrollments.any? %>
       <div class="table-responsive">
         <table class="v-table">
           <thead>
             <tr>
               <th>Subject</th>
               <th>Section</th>
-              <th>Room</th>
+              <th>Room / Lab</th>
               <th>Timeslot</th>
               <th>Teacher</th>
               <th class="num-col">Units</th>
+              <th>Grade</th>
               <% unless current_user.student? %>
                 <th class="text-end">Actions</th>
               <% end %>
             </tr>
           </thead>
           <tbody>
-            <% @student.classlists.each do |classlist| %>
+            <% @enrollments.each do |classlist| %>
+              <% sec = classlist.section %>
               <tr>
-                <td class="fw-semibold"><%= classlist.section.subject.name %></td>
+                <td class="fw-semibold"><%= sec.subject.name %></td>
+                <td><%= link_to sec.name, section_path(sec), class: "v-link" %></td>
+                <td><%= sec.effective_location || "—" %></td>
+                <td><%= sec.timeslot.presence || "—" %></td>
+                <td><%= sec.subject.teacher.name %></td>
+                <td class="num-col"><%= sec.subject.number_of_units %></td>
                 <td>
-                  <%= link_to classlist.section.name, section_path(classlist.section), class: "v-link" %>
+                  <% if current_user.student? %>
+                    <% if classlist.grade.present? %>
+                      <span class="v-chip v-chip--gold"><%= classlist.grade %></span>
+                    <% else %>
+                      <span class="v-chip v-chip--muted">In progress</span>
+                    <% end %>
+                  <% else %>
+                    <%= form_with url: update_grade_classlist_path(classlist, from_student: @student.id),
+                                  method: :patch,
+                                  class: "d-inline-flex align-items-center gap-1" do %>
+                      <%= select_tag :grade,
+                            options_for_select(Classlist::GRADE_OPTIONS, classlist.grade),
+                            include_blank: "—",
+                            class: "form-select v-grade-select",
+                            aria: { label: "Grade for #{sec.subject.name}" } %>
+                      <button type="submit" class="v-icon-btn" title="Save grade" aria-label="Save grade">
+                        <i class="bi bi-check-lg" aria-hidden="true"></i>
+                      </button>
+                    <% end %>
+                  <% end %>
                 </td>
-                <td><%= classlist.section.room.presence || "—" %></td>
-                <td><%= classlist.section.timeslot.presence || "—" %></td>
-                <td><%= classlist.section.subject.teacher.name %></td>
-                <td class="num-col"><%= classlist.section.subject.number_of_units %></td>
                 <% unless current_user.student? %>
                   <td class="text-end">
                     <%= button_to "Drop", classlist_path(classlist, from_student: @student.id),
                                   method: :delete,
                                   class: "v-btn-danger",
                                   style: "height: 36px; padding: 0 14px; font-size: 13px;",
-                                  form: { data: { turbo_confirm: "Drop #{classlist.section.subject.name} (#{classlist.section.name})?" } } %>
+                                  form: { data: { turbo_confirm: "Drop #{sec.subject.name} (#{sec.name})?" } } %>
                   </td>
                 <% end %>
               </tr>
@@ -192,6 +237,7 @@
     <div class="v-card--static">
       <div class="v-panel-head">
         <h3><i class="bi bi-plus-circle me-2" aria-hidden="true"></i>Enroll in a section</h3>
+        <span class="v-count">Checks seat capacity &amp; schedule conflicts</span>
       </div>
       <div class="v-panel-body">
         <% if @available_sections.any? %>
@@ -201,12 +247,14 @@
 
             <div class="col-md-8">
               <%= form.label :section_id, "Section", class: "form-label" %>
-              <%= form.collection_select :section_id,
-                                         @available_sections,
-                                         :id,
-                                         :display_name,
-                                         { prompt: "Select a section" },
-                                         { class: "form-select" } %>
+              <%= form.select :section_id,
+                              @available_sections.map { |s|
+                                label = "#{s.display_name} (#{s.timeslot.presence || 'TBA'} · #{s.enrolled_count}/#{s.capacity} seats)"
+                                label += " [FULL]" if s.full?
+                                [ label, s.id ]
+                              },
+                              { prompt: "Select a section" },
+                              { class: "form-select" } %>
             </div>
 
             <div class="col-md-4">

@@ -1,17 +1,52 @@
 class Classlist < ApplicationRecord
+  GRADE_OPTIONS = %w[1.00 1.25 1.50 1.75 2.00 2.25 2.50 2.75 3.00 5.00 INC DRP].freeze
+
   belongs_to :section, counter_cache: :student_count
   belongs_to :student
 
   validates :student_id, uniqueness: { scope: :section_id, message: "is already enrolled in this section" }
+  validates :grade, inclusion: { in: GRADE_OPTIONS }, allow_blank: true
+  validate :section_has_capacity, if: -> { new_record? || will_save_change_to_section_id? }
+  validate :no_student_schedule_conflict, if: -> { new_record? || will_save_change_to_section_id? || will_save_change_to_student_id? }
 
   after_create :student_enrolled
   after_destroy :student_dropped
   after_update :enrollment_was_edited
 
+  def numeric_grade
+    return nil if grade.blank?
+    return nil unless grade.match?(/\A\d+(?:\.\d+)?\z/)
+
+    grade.to_f
+  end
+
   private
 
   def subject
     section.subject
+  end
+
+  def section_has_capacity
+    return unless section
+
+    current_count = section.classlists.where.not(id: id).count
+    if current_count >= section.capacity
+      errors.add(:section_id, "#{section.display_name} is already full (#{section.capacity}/#{section.capacity} seats)")
+    end
+  end
+
+  def no_student_schedule_conflict
+    return unless student && section&.timeslot.present?
+    return if TimeslotParser.parse(section.timeslot).nil?
+
+    existing = student.classlists.includes(section: :subject).where.not(id: id)
+    conflict = existing.find do |other|
+      other.section&.timeslot.present? && TimeslotParser.overlap?(section.timeslot, other.section.timeslot)
+    end
+
+    if conflict
+      errors.add(:section_id, "schedule (#{section.timeslot}) conflicts with #{conflict.section.display_name} (#{conflict.section.timeslot})")
+    end
   end
 
   def student_enrolled

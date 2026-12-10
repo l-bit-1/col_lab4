@@ -13,11 +13,11 @@
 
       <div class="v-search"
            data-controller="autocomplete"
-           data-autocomplete-url-value="<%= search_students_path %>">
+           data-autocomplete-url-value="<%= global_search_path %>">
         <i class="bi bi-search v-search__icon" aria-hidden="true"></i>
         <input type="search"
-               aria-label="Search student name"
-               placeholder="Search student name…"
+               aria-label="Global search"
+               placeholder="Search students, teachers, departments, sections…"
                autocomplete="off"
                data-autocomplete-target="input"
                data-action="input->autocomplete#search keydown->autocomplete#keydown">
@@ -117,5 +117,34 @@
         <% end %>
       </div>
     <% end %>
+  </section>
+<% end %>
+
+<% if admin? && @recent_activity.any? %>
+  <section class="v-section" aria-label="Recent activity">
+    <div class="v-section-head">
+      <h2>Recent activity</h2>
+      <%= link_to activity_logs_path, class: "v-link" do %>
+        <span>View full log</span>
+        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+      <% end %>
+    </div>
+
+    <div class="v-card--static">
+      <div class="v-list-rows">
+        <% @recent_activity.each do |log| %>
+          <div class="v-list-row">
+            <div class="d-flex align-items-center gap-3 min-w-0">
+              <span class="v-chip"><%= log.action.tr("_", " ").capitalize %></span>
+              <div class="min-w-0">
+                <div class="fw-semibold"><%= log.summary %></div>
+                <div class="small" style="color: var(--muted)"><%= log.user&.email || "System" %></div>
+              </div>
+            </div>
+            <span class="small flex-shrink-0" style="color: var(--muted)"><%= time_ago_in_words(log.created_at) %> ago</span>
+          </div>
+        <% end %>
+      </div>
+    </div>
   </section>
 <% end %>

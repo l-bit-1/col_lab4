@@ -11,13 +11,13 @@
     <div>
       <div class="v-eyebrow">Ateneo de Naga University</div>
       <h1>Sections</h1>
-      <p class="v-hero__sub">Rooms, schedules, and who teaches what.</p>
+      <p class="v-hero__sub">Rooms, laboratories, schedules, and seat capacity.</p>
 
       <div class="v-search">
         <i class="bi bi-search v-search__icon" aria-hidden="true"></i>
         <input type="search"
                aria-label="Filter sections"
-               placeholder="Filter by section, subject, room, or teacher…"
+               placeholder="Filter by section, subject, room, lab, or teacher…"
                autocomplete="off"
                data-filter-target="input"
                data-action="input->filter#filter">
@@ -86,39 +86,48 @@
     <% if @sections.any? %>
       <div id="sections" class="v-grid--entity" data-filter-target="grid">
         <% @sections.each do |section| %>
+          <% pct = section.occupancy_percent %>
           <article class="v-card"
                    data-filter-target="item"
-                   data-filter-text="<%= [section.name, section.subject&.name, section.subject&.teacher&.name, section.room, section.timeslot].compact.join(' ') %>">
+                   data-filter-text="<%= [section.name, section.subject&.name, section.subject&.teacher&.name, section.room, section.laboratory&.name, section.timeslot].compact.join(' ') %>">
             <div class="v-card__head">
               <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-collection"></i></span>
 
-              <% if admin? %>
-                <div class="dropdown">
-                  <button class="v-kebab"
-                          type="button"
-                          data-bs-toggle="dropdown"
-                          aria-expanded="false"
-                          aria-label="More actions for <%= section.name %>">
-                    <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
-                  </button>
-                  <ul class="dropdown-menu dropdown-menu-end v-dropdown">
-                    <li>
-                      <%= link_to edit_section_path(section), class: "dropdown-item" do %>
-                        <i class="bi bi-pencil" aria-hidden="true"></i>
-                        <span>Edit section</span>
-                      <% end %>
-                    </li>
-                    <li>
-                      <%= button_to section_path(section), method: :delete,
-                            class: "dropdown-item text-danger",
-                            form: { data: { turbo_confirm: "Delete #{section.name}? Its enrollments will be removed too." } } do %>
-                        <i class="bi bi-trash" aria-hidden="true"></i>
-                        <span>Delete</span>
-                      <% end %>
-                    </li>
-                  </ul>
-                </div>
-              <% end %>
+              <div class="d-flex align-items-center gap-2">
+                <% if section.full? %>
+                  <span class="v-chip v-chip--danger">Full</span>
+                <% elsif section.laboratory.present? %>
+                  <span class="v-chip v-chip--gold"><i class="bi bi-pc-display" aria-hidden="true"></i>Lab</span>
+                <% end %>
+
+                <% if admin? %>
+                  <div class="dropdown">
+                    <button class="v-kebab"
+                            type="button"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
+                            aria-label="More actions for <%= section.name %>">
+                      <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end v-dropdown">
+                      <li>
+                        <%= link_to edit_section_path(section), class: "dropdown-item" do %>
+                          <i class="bi bi-pencil" aria-hidden="true"></i>
+                          <span>Edit section</span>
+                        <% end %>
+                      </li>
+                      <li>
+                        <%= button_to section_path(section), method: :delete,
+                              class: "dropdown-item text-danger",
+                              form: { data: { turbo_confirm: "Delete #{section.name}? Its enrollments will be removed too." } } do %>
+                          <i class="bi bi-trash" aria-hidden="true"></i>
+                          <span>Delete</span>
+                        <% end %>
+                      </li>
+                    </ul>
+                  </div>
+                <% end %>
+              </div>
             </div>
 
             <div class="v-entity-body">
@@ -134,29 +143,40 @@
                 <span><%= section.subject&.teacher&.name || "No teacher assigned" %></span>
               </div>
 
-              <% if section.room.blank? || section.timeslot.blank? %>
+              <% if (section.room.blank? && section.laboratory.blank?) || section.timeslot.blank? %>
                 <div class="v-meta v-meta--warn">
                   <i class="bi bi-clock" aria-hidden="true"></i>
-                  <span><%= [section.room.presence || "No room", section.timeslot.presence || "No timeslot"].join(" · ") %></span>
+                  <span><%= [section.effective_location || "No room", section.timeslot.presence || "No timeslot"].join(" · ") %></span>
                   <% if admin? %>
                     <%= link_to "Set schedule", edit_section_path(section) %>
                   <% end %>
                 </div>
               <% else %>
                 <div class="v-meta">
-                  <i class="bi bi-door-open" aria-hidden="true"></i>
-                  <span><%= section.room %></span>
+                  <i class="bi <%= section.laboratory.present? ? 'bi-pc-display' : 'bi-door-open' %>" aria-hidden="true"></i>
+                  <span><%= section.effective_location %></span>
                   <span>·</span>
                   <i class="bi bi-clock" aria-hidden="true"></i>
                   <span><%= section.timeslot %></span>
                 </div>
               <% end %>
+
+              <div class="mt-3">
+                <div class="d-flex justify-content-between small mb-1" style="color: var(--muted)">
+                  <span>Seat capacity</span>
+                  <span class="fw-semibold" style="color: var(--ink)"><%= section.enrolled_count %> / <%= section.capacity %></span>
+                </div>
+                <div class="v-bar-track">
+                  <div class="v-bar-fill <%= section.full? ? 'v-bar-fill--danger' : (pct >= 80 ? 'v-bar-fill--warn' : '') %>"
+                       style="width: <%= pct %>%;"></div>
+                </div>
+              </div>
             </div>
 
             <div class="v-entity-stats">
               <div>
-                <b><%= section.classlists.size %></b>
-                <span><%= section.classlists.size == 1 ? "Student" : "Students" %></span>
+                <b><%= section.enrolled_count %></b>
+                <span><%= section.enrolled_count == 1 ? "Student" : "Students" %></span>
               </div>
               <div>
                 <b><%= section.subject&.number_of_units.to_i %></b>
