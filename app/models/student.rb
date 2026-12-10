@@ -31,6 +31,19 @@ class Student < ApplicationRecord
     (total_weighted / total_units).round(2)
   end
 
+  def academic_standing
+    value = gpa
+    return nil unless value
+
+    if value <= 1.75
+      { label: "Dean's Lister", tone: "gold" }
+    elsif value <= 3.0
+      { label: "Good Standing", tone: "navy" }
+    else
+      { label: "Academic Warning", tone: "danger" }
+    end
+  end
+
   def self.ransackable_attributes(auth_object = nil)
     %w[name first_name middle_name last_name year_level program department_id number_of_units tuition_fee subjects_count]
   end

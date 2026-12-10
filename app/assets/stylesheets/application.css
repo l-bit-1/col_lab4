@@ -2081,3 +2081,17 @@ a.v-list-row:hover {
   border-color: var(--gold);
   background: var(--fill-panel);
 }
+
+/* Student Default Password Security Prompt */
+.v-warn-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: var(--warn-bg);
+  color: var(--warn-text);
+  border: 1px solid var(--gold-light);
+}

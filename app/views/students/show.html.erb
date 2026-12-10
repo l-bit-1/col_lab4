@@ -7,7 +7,15 @@
     <div class="d-flex align-items-center gap-3">
       <span class="v-avatar v-avatar--lg" aria-hidden="true"><%= initials_for(@student.name) %></span>
       <div>
-        <div class="v-eyebrow"><%= student? ? "My profile" : "Student profile" %></div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <div class="v-eyebrow"><%= student? ? "My profile" : "Student profile" %></div>
+          <% if @standing %>
+            <span class="v-chip <%= @standing[:tone] == 'gold' ? 'v-chip--gold' : (@standing[:tone] == 'danger' ? 'v-chip--danger' : '') %>">
+              <i class="bi bi-award" aria-hidden="true"></i>
+              <span><%= @standing[:label] %></span>
+            </span>
+          <% end %>
+        </div>
         <h1><%= @student.name %></h1>
         <p class="v-hero__sub mt-1">
           <%= @student.program %> · Year <%= @student.year_level %>
@@ -28,6 +36,14 @@
       <%= link_to cor_student_path(@student), class: "v-btn-secondary" do %>
         <i class="bi bi-printer" aria-hidden="true"></i>
         <span>Print COR</span>
+      <% end %>
+      <%= link_to grades_student_path(@student), class: "v-btn-secondary" do %>
+        <i class="bi bi-award" aria-hidden="true"></i>
+        <span>Grade report</span>
+      <% end %>
+      <%= link_to calendar_student_path(@student, format: :ics), class: "v-btn-secondary" do %>
+        <i class="bi bi-calendar-plus" aria-hidden="true"></i>
+        <span>Export .ics</span>
       <% end %>
       <% if admin? %>
         <%= link_to edit_student_path(@student), class: "v-btn-primary" do %>
@@ -63,14 +79,14 @@
       <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-award"></i></span>
       <div>
         <b><%= student_gpa ? format("%.2f", student_gpa) : "—" %></b>
-        <span>GPA</span>
+        <span><%= @standing ? @standing[:label] : "GPA" %></span>
       </div>
     </div>
     <% if admin? || student? %>
       <div class="v-hero-stat">
         <span class="v-icon-tile" aria-hidden="true"><i class="bi bi-cash-coin"></i></span>
         <div>
-          <b style="font-size: 26px;"><%= number_to_currency @student.tuition_fee, unit: "₱" %></b>
+          <b><%= number_to_currency @student.tuition_fee, unit: "₱" %></b>
           <span>Tuition fee</span>
         </div>
       </div>
@@ -156,7 +172,7 @@
 
 <section class="v-section">
   <div class="v-section-head">
-    <h2>Enrolled subjects & grades</h2>
+    <h2>Enrolled subjects &amp; grades</h2>
     <span class="v-count"><%= pluralize(@enrollments.size, "enrollment") %></span>
   </div>
 
@@ -173,7 +189,9 @@
               <th>Teacher</th>
               <th class="num-col">Units</th>
               <th>Grade</th>
-              <% unless current_user.student? %>
+              <% if current_user.student? %>
+                <th>Status</th>
+              <% else %>
                 <th class="text-end">Actions</th>
               <% end %>
             </tr>
@@ -193,7 +211,7 @@
                     <% if classlist.grade.present? %>
                       <span class="v-chip v-chip--gold"><%= classlist.grade %></span>
                     <% else %>
-                      <span class="v-chip v-chip--muted">In progress</span>
+                      <span class="v-chip v-chip--muted">—</span>
                     <% end %>
                   <% else %>
                     <%= form_with url: update_grade_classlist_path(classlist, from_student: @student.id),
@@ -210,7 +228,15 @@
                     <% end %>
                   <% end %>
                 </td>
-                <% unless current_user.student? %>
+                <% if current_user.student? %>
+                  <% status = classlist.grade_status %>
+                  <% chip_cls = case status
+                                when "Passed" then "v-chip--gold"
+                                when "Failed", "Dropped" then "v-chip--danger"
+                                else "v-chip--muted"
+                                end %>
+                  <td><span class="v-chip <%= chip_cls %>"><%= status %></span></td>
+                <% else %>
                   <td class="text-end">
                     <%= button_to "Drop", classlist_path(classlist, from_student: @student.id),
                                   method: :delete,
@@ -231,6 +257,82 @@
     <% end %>
   </div>
 </section>
+
+<% if (admin? || student?) && @enrollments.any? %>
+  <section class="v-section">
+    <div class="v-section-head">
+      <h2>Itemized tuition breakdown</h2>
+      <%= link_to cor_student_path(@student), class: "v-link" do %>
+        <span>Printable COR</span>
+        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+      <% end %>
+    </div>
+
+    <div class="v-card--static">
+      <div class="table-responsive">
+        <table class="v-table">
+          <thead>
+            <tr>
+              <th>Subject</th>
+              <th>Section</th>
+              <th class="num-col">Units</th>
+              <th class="num-col">Rate / unit</th>
+              <th class="num-col">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @enrollments.each do |classlist| %>
+              <% subj = classlist.section.subject %>
+              <% units = subj.number_of_units.to_i %>
+              <% rate = subj.per_unit_rate.to_f %>
+              <tr>
+                <td class="fw-semibold"><%= subj.name %></td>
+                <td><%= classlist.section.name %></td>
+                <td class="num-col"><%= units %></td>
+                <td class="num-col"><%= number_to_currency(rate, unit: "₱") %></td>
+                <td class="num-col fw-semibold"><%= number_to_currency(units * rate, unit: "₱") %></td>
+              </tr>
+            <% end %>
+          </tbody>
+          <tfoot>
+            <tr style="background: var(--fill-panel); font-weight: 700;">
+              <td colspan="2" style="padding: 14px 18px;">Total Tuition Assessed</td>
+              <td class="num-col" style="padding: 14px 18px;"><%= @student.number_of_units %></td>
+              <td class="num-col" style="padding: 14px 18px;"></td>
+              <td class="num-col" style="padding: 14px 18px;"><%= number_to_currency(@student.tuition_fee, unit: "₱") %></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </section>
+<% end %>
+
+<% if student? && @my_instructors.any? %>
+  <section class="v-section">
+    <div class="v-section-head">
+      <h2>My instructors</h2>
+      <span class="v-count"><%= pluralize(@my_instructors.size, "instructor") %></span>
+    </div>
+
+    <div class="v-faculty-grid">
+      <% @my_instructors.each do |teacher| %>
+        <div class="v-faculty-card">
+          <span class="v-avatar" aria-hidden="true"><%= initials_for(teacher.name) %></span>
+          <span class="v-faculty-card__meta">
+            <b><%= teacher.name %></b>
+            <small><%= [ teacher.specialization, teacher.department&.name ].compact_blank.join(" · ") %></small>
+            <% if teacher.email.present? %>
+              <small class="mt-1">
+                <%= mail_to teacher.email, teacher.email, class: "v-link", style: "font-size: 13px; min-height: auto;" %>
+              </small>
+            <% end %>
+          </span>
+        </div>
+      <% end %>
+    </div>
+  </section>
+<% end %>
 
 <% unless current_user.student? %>
   <section class="v-section">

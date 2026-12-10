@@ -46,6 +46,8 @@ Rails.application.routes.draw do
       post :create_account
       post :reset_password
       get :cor
+      get :grades
+      get :calendar
     end
   end
 

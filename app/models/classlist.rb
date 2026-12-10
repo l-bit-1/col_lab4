@@ -20,6 +20,17 @@ class Classlist < ApplicationRecord
     grade.to_f
   end
 
+  def grade_status
+    return "In progress" if grade.blank?
+    return "Incomplete" if grade == "INC"
+    return "Dropped" if grade == "DRP"
+
+    num = numeric_grade
+    return "In progress" unless num
+
+    num <= 3.0 ? "Passed" : "Failed"
+  end
+
   private
 
   def subject

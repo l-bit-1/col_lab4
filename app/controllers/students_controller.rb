@@ -1,7 +1,7 @@
 class StudentsController < ApplicationController
-  before_action :require_admin!, except: %i[index show search cor export]
+  before_action :require_admin!, except: %i[index show search cor export grades calendar]
   before_action :require_staff_or_admin!, only: %i[export]
-  before_action :set_student, only: %i[show edit update destroy create_account reset_password cor]
+  before_action :set_student, only: %i[show edit update destroy create_account reset_password cor grades calendar]
 
   add_breadcrumb "Home", :root_path
   add_breadcrumb "Students", :students_path
@@ -68,8 +68,10 @@ class StudentsController < ApplicationController
   def show
     add_breadcrumb @student.name, student_path(@student)
 
-    @enrollments = @student.classlists.includes(section: [ :laboratory, { subject: :teacher } ])
+    @enrollments = @student.classlists.includes(section: [ :laboratory, { subject: { teacher: :department } } ])
     @timetable_sections = @enrollments.map(&:section).compact
+    @my_instructors = @timetable_sections.map { |s| s.subject&.teacher }.compact.uniq.sort_by(&:name)
+    @standing = @student.academic_standing
 
     unless current_user.student?
       @classlist = Classlist.new(student: @student)
@@ -85,6 +87,23 @@ class StudentsController < ApplicationController
     add_breadcrumb @student.name, student_path(@student)
     add_breadcrumb "Certificate of Registration", cor_student_path(@student)
     @enrollments = @student.classlists.includes(section: [ :laboratory, { subject: :teacher } ])
+  end
+
+  # GET /students/1/grades
+  def grades
+    add_breadcrumb @student.name, student_path(@student)
+    add_breadcrumb "Grade Report", grades_student_path(@student)
+    @enrollments = @student.classlists.includes(section: { subject: :teacher })
+    @gpa = @student.gpa
+    @standing = @student.academic_standing
+  end
+
+  # GET /students/1/calendar.ics
+  def calendar
+    sections = @student.sections.includes(:laboratory, subject: :teacher).distinct
+    send_data TimetableIcsExporter.generate(sections, calendar_name: "#{@student.name} · myADNU Schedule"),
+              filename: "schedule-#{@student.name.to_s.parameterize}.ics",
+              type: "text/calendar; charset=utf-8"
   end
 
   # GET /students/search?q=a
