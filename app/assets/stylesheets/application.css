@@ -540,13 +540,12 @@ body {
 }
 
 .v-hero__photo {
-  border-radius: 18px;
+  border-radius: 16px;
   min-height: 260px;
   overflow: hidden;
   background: transparent;
   border: 0;
   position: relative;
-  isolation: isolate;
 }
 
 .v-hero__photo img {
@@ -555,47 +554,20 @@ body {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 66% 30%;
+  object-position: 64% 28%;
   display: block;
-  -webkit-mask-image:
-    linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.72) 16%, #000 34%, #000 84%, transparent 100%),
-    linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.72) 16%, #000 34%, #000 84%, transparent 100%),
-    linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
-  mask-composite: intersect;
-}
-
-.v-hero__photo::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  background: radial-gradient(
-    ellipse 72% 70% at 58% 50%,
-    rgba(255, 255, 255, 0) 42%,
-    rgba(255, 255, 255, 0.5) 76%,
-    rgba(255, 255, 255, 0.92) 100%
-  );
-  -webkit-mask-image: radial-gradient(ellipse 68% 66% at 58% 50%, transparent 38%, #000 80%);
-  mask-image: radial-gradient(ellipse 68% 66% at 58% 50%, transparent 38%, #000 80%);
 }
 
 .v-hero__photo::after {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 2;
   pointer-events: none;
   background:
-    linear-gradient(to right, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.55) 14%, rgba(255, 255, 255, 0) 34%),
-    linear-gradient(to left, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0) 18%),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0) 20%),
-    linear-gradient(to top, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0) 22%);
+    linear-gradient(to right, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 14%),
+    linear-gradient(to left, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0) 9%),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0) 10%),
+    linear-gradient(to top, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 12%);
 }
 
 /* Search / Filter Input inside Hero */
@@ -1665,13 +1637,12 @@ a.v-list-row:hover {
 }
 
 .v-login-photo {
-  border-radius: 18px;
+  border-radius: 16px;
   min-height: 360px;
   overflow: hidden;
   border: 0;
   position: relative;
   background: transparent;
-  isolation: isolate;
 }
 
 .v-login-photo img {
@@ -1680,46 +1651,19 @@ a.v-list-row:hover {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 64% 28%;
-  -webkit-mask-image:
-    linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.72) 16%, #000 34%, #000 84%, transparent 100%),
-    linear-gradient(to bottom, transparent 0%, #000 16%, #000 84%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.72) 16%, #000 34%, #000 84%, transparent 100%),
-    linear-gradient(to bottom, transparent 0%, #000 16%, #000 84%, transparent 100%);
-  mask-composite: intersect;
-}
-
-.v-login-photo::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  background: radial-gradient(
-    ellipse 72% 72% at 56% 50%,
-    rgba(255, 255, 255, 0) 42%,
-    rgba(255, 255, 255, 0.5) 76%,
-    rgba(255, 255, 255, 0.92) 100%
-  );
-  -webkit-mask-image: radial-gradient(ellipse 68% 68% at 56% 50%, transparent 38%, #000 80%);
-  mask-image: radial-gradient(ellipse 68% 68% at 56% 50%, transparent 38%, #000 80%);
+  object-position: 62% 26%;
 }
 
 .v-login-photo::after {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 2;
   pointer-events: none;
   background:
-    linear-gradient(to right, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.55) 14%, rgba(255, 255, 255, 0) 34%),
-    linear-gradient(to left, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0) 18%),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0) 18%),
-    linear-gradient(to top, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0) 20%);
+    linear-gradient(to right, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 14%),
+    linear-gradient(to left, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0) 9%),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0) 10%),
+    linear-gradient(to top, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 12%);
 }
 
 .v-login-pass-wrap {
